@@ -1,29 +1,21 @@
 @startuml
-!pragma layout smetana
+' システムの論理構成(3.1)。AWS 上の配置は aws-deployment.puml
+!include style.iuml
 left to right direction
 
-skinparam shadowing false
-skinparam defaultFontName SansSerif
-skinparam defaultFontSize 15
-skinparam defaultFontColor #243044
-skinparam ArrowColor #526278
-skinparam component {
-  BackgroundColor #EDF3FA
-  BorderColor #72839B
+rectangle "利用者のブラウザ" as Browser #FFFFFF;line:94A3B8;line.dashed {
+  rectangle "Vue SPA\n<size:11><color:#6B7280>画面・入力検証・画面内検索</color></size>" <<app>> as SPA
 }
 
-component "nginx\n静的配信" as Web
-rectangle "利用者のブラウザ" as Browser #F5F7FA {
-  component "Vue SPA" as SPA
-}
-component "API ルーティング" as Routing
-component "バックエンド" as Backend
-database "永続データ" as Data #F5F7FA
-cloud "Google / YouTube" as External #F5F7FA
+rectangle "静的配信\n<size:11><color:#6B7280>nginx</color></size>" <<server>> as Web
+rectangle "API ルーティング\n<size:11><color:#6B7280>入口 nginx の /api</color></size>" <<server>> as Routing
+rectangle "バックエンド\n<size:11><color:#6B7280>API・認証・外部連携</color></size>" <<server>> as Backend
+database "永続データ\n<size:11><color:#6B7280>Oracle XE</color></size>" <<data>> as Data
+rectangle "Google / YouTube" <<ext>> as External
 
 Web --> SPA : 静的ファイル
 SPA --> Routing : /api・Cookie
 Routing --> Backend
 Backend --> Data
-Backend --> External
+Backend --> External : OAuth・API
 @enduml

@@ -54,7 +54,7 @@
 
 [コンポーネント図の PlantUML ソース](diagrams/system-components.puml)
 
-図を更新するときは、リポジトリのルートから `plantuml -charset UTF-8 -tsvg -nometadata docs/diagrams/*.puml` を実行して SVG を再生成する。
+図を更新するときは、リポジトリのルートから `plantuml -charset UTF-8 -tsvg -nometadata docs/diagrams/*.puml` を実行して SVG を再生成する。PlantUML とレイアウト用の Graphviz は `brew install plantuml` で入る。色・角丸・文字などの共通の見た目は `docs/diagrams/style.iuml` にまとめてあり、両方の図が読み込む（役割ごとに色を分ける: 利用者は白、このシステムのアプリは臙脂、サーバーは青灰、AWS のサービスは橙、データは緑、外部サービスは灰）。
 
 ブラウザ内の SPA が画面表示、入力検証、画面状態、検索の一部を担当する。バックエンドは API、認証、データの永続化および外部連携の窓口である。上の図は論理構成であり、AWS 上の実際の配置は6章に記載する。
 

@@ -1,0 +1,79 @@
+' 図の共通スタイル(system-components.puml / aws-deployment.puml から !include する)
+' 役割ごとに色を分ける:
+'   <<user>>   利用者・ブラウザ          白
+'   <<app>>    このシステムのアプリ      臙脂(アプリの primary と同じ系統)
+'   <<server>> サーバー・中継            青灰
+'   <<aws>>    AWS のマネージドサービス  橙
+'   <<data>>   データの置き場所          緑
+'   <<ext>>    外部サービス              灰
+
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam componentStyle rectangle
+skinparam padding 4
+skinparam nodesep 45
+skinparam ranksep 70
+skinparam defaultFontName "Hiragino Sans"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #1F2937
+skinparam defaultTextAlignment center
+
+skinparam ArrowColor #64748B
+skinparam ArrowThickness 1.3
+skinparam ArrowFontColor #475569
+skinparam ArrowFontSize 11
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #94A3B8
+  BorderThickness 1.2
+  FontStyle bold
+}
+skinparam node {
+  BorderThickness 1.2
+  FontStyle bold
+}
+skinparam database {
+  BorderThickness 1.2
+  FontStyle bold
+}
+
+skinparam rectangle<<user>> {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+}
+skinparam rectangle<<app>> {
+  BackgroundColor #FBEFF2
+  BorderColor #800020
+  FontColor #5C0017
+}
+skinparam rectangle<<server>> {
+  BackgroundColor #EEF2F7
+  BorderColor #5B6B82
+}
+skinparam node<<server>> {
+  BackgroundColor #F4F7FB
+  BorderColor #5B6B82
+}
+skinparam rectangle<<aws>> {
+  BackgroundColor #FFF5E6
+  BorderColor #D9822B
+  FontColor #7A4510
+}
+skinparam rectangle<<data>> {
+  BackgroundColor #EAF7F0
+  BorderColor #2F855A
+  FontColor #1C5237
+}
+skinparam database<<data>> {
+  BackgroundColor #EAF7F0
+  BorderColor #2F855A
+  FontColor #1C5237
+}
+skinparam rectangle<<ext>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  FontColor #4B5563
+}
+
+hide stereotype

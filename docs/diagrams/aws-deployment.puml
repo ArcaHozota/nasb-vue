@@ -1,48 +1,45 @@
 @startuml
-!pragma layout smetana
+' AWS の配置(6.1)。識別子(アカウント ID・インスタンス ID 等)は書かない
+!include style.iuml
+left to right direction
 
-skinparam shadowing false
-skinparam defaultFontName SansSerif
-skinparam defaultFontSize 15
-skinparam defaultFontColor #243044
-skinparam ArrowColor #526278
-skinparam component {
-  BackgroundColor #EDF3FA
-  BorderColor #72839B
-}
+rectangle "利用者のブラウザ" <<user>> as Browser
 
-rectangle "利用者のブラウザ" as Browser #F5F7FA
-cloud "Route 53" as DNS #F5F7FA
-cloud "CloudFront\nACM 証明書" as CDN #F5F7FA
-artifact "ECR" as Registry #F5F7FA
+rectangle "AWS 東京リージョン" as AWS #FCFCFD;line:CBD5E1;line.dashed {
+  rectangle "Route 53\n<size:11><color:#9A5B1E>DNS</color></size>" <<aws>> as DNS
+  rectangle "CloudFront\n<size:11><color:#9A5B1E>ACM 証明書・HTTPS</color></size>" <<aws>> as CDN
+  rectangle "ECR\n<size:11><color:#9A5B1E>コンテナイメージ</color></size>" <<aws>> as Registry
+  rectangle "S3\n<size:11><color:#2F6B4A>DB のバックアップ</color></size>" <<data>> as Bucket
 
-rectangle "VPC" as VPC #F8FAFC {
-  node "アプリサーバー\nEC2 t4g.micro / Fedora / arm64" as App #EDF3FA {
-    component "入口 nginx\nコンテナ" as Ingress
-    component "フロントエンド コンテナ\nnasb-vue・nginx :3000" as Frontend
-    component "バックエンド コンテナ\nScala :8277" as Backend
-  }
-
-  frame "非公開サブネット" as Private #F1F5F9 {
-    node "DB サーバー\nEC2 t3a.small / Ubuntu" as DBHost #EDF3FA {
-      database "Oracle XE" as Oracle #FFFFFF
+  rectangle "VPC" as VPC #F8FAFC;line:94A3B8 {
+    rectangle "公開サブネット" as Public #FFFFFF;line:CBD5E1;line.dashed {
+      node "アプリサーバー\n<size:11><color:#6B7280>EC2 t4g.micro・Fedora・arm64</color></size>" <<server>> as App {
+        rectangle "入口 nginx" <<app>> as Ingress
+        rectangle "フロントエンド\n<size:11>nasb-vue・:3000</size>" <<app>> as Frontend
+        rectangle "バックエンド\n<size:11>Scala・:8277</size>" <<app>> as Backend
+      }
     }
+    rectangle "非公開サブネット" as Private #FFFFFF;line:CBD5E1;line.dashed {
+      node "DB サーバー\n<size:11><color:#6B7280>EC2 t3a.small・Ubuntu</color></size>" <<server>> as DBHost {
+        database "Oracle XE" <<data>> as Oracle
+      }
+    }
+    rectangle "S3 ゲートウェイ型\nエンドポイント" <<aws>> as S3Endpoint
   }
-
-  component "S3 ゲートウェイ型\nエンドポイント" as S3Endpoint
 }
 
-cloud "Google / YouTube" as External #F5F7FA
-storage "S3" as Bucket #F5F7FA
+rectangle "Google / YouTube" <<ext>> as External
 
 Browser --> CDN : HTTPS
+' 利用者のブラウザを Route 53 と同じ列に並べ、HTTPS の矢印を短くする
+Browser -[hidden]- DNS
 DNS ..> CDN : 名前解決
-CDN --> App : HTTP・Elastic IP\n入口 nginx へ
-Registry ..> App : イメージ
+CDN --> Ingress : HTTP（Elastic IP）
 Ingress --> Frontend : /
 Ingress --> Backend : /api
-Backend --> DBHost : 1521 (Oracle XE)
-Backend --> External
+Backend --> Oracle : 1521
+Backend --> External : OAuth・API
+Registry ..> App : イメージ取得
 Oracle ..> S3Endpoint : 毎週バックアップ
 S3Endpoint --> Bucket
 @enduml
