@@ -24,12 +24,12 @@ test("確認ダイアログは幅363px・高さ225pxで固定し、アイコン�
   await mockApi(page, { loggedIn: true });
   await page.goto("/mainmenu");
   for (const text of texts) {
-    // 画面の操作を経ずに、アプリの通知ストア(Pinia)から直接ダイアログを出す
+    // 画面の操作を経ずに、テスト用の入口(自動操作のブラウザでだけ置かれる)から直接ダイアログを出す
     await page.evaluate((t) => {
-      const app = (document.querySelector("#app") as unknown as {
-        __vue_app__: { config: { globalProperties: { $pinia: { _s: Map<string, { confirm: (text: string, title: string) => Promise<boolean> }> } } } };
-      }).__vue_app__;
-      void app.config.globalProperties.$pinia._s.get("feedback")!.confirm(t, "お知らせ");
+      const hook = (window as unknown as {
+        __nasbFeedbackTest: { confirm: (text: string, title: string) => Promise<boolean> };
+      }).__nasbFeedbackTest;
+      void hook.confirm(t, "お知らせ");
     }, text);
     const dialog = page.getByRole("alertdialog");
     await expect(dialog.locator("#feedback-dialog-text")).toHaveText(text);

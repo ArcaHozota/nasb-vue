@@ -32,3 +32,37 @@ describe("ログアウト", () => {
     expect(auth.isLoggedIn).toBe(false);
   });
 });
+
+describe("ログイン", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.resetAllMocks();
+    vi.mocked(api.post).mockResolvedValue({ data: { message: "前回のセッションを終了しました" } });
+    vi.mocked(api.get).mockImplementation(async (url: string) =>
+      url === "/common/me"
+        ? { data: { id: "1", username: "user", roles: [] } }
+        : { data: { token: "t", headerName: "X-CSRF-TOKEN", parameterName: "_csrf" } },
+    );
+  });
+
+  it("応答のメッセージを次の画面のために残す", async () => {
+    const setItem = vi.fn();
+    vi.stubGlobal("localStorage", { setItem });
+    await useAuthStore().login("user", "pass");
+    expect(setItem).toHaveBeenCalledWith("redirectMessage", "前回のセッションを終了しました");
+    vi.unstubAllGlobals();
+  });
+
+  it("メッセージを保存できない環境でも、ログインは最後まで続ける", async () => {
+    vi.stubGlobal("localStorage", {
+      setItem: () => {
+        throw new Error("QuotaExceededError");
+      },
+    });
+    const auth = useAuthStore();
+    await expect(auth.login("user", "pass")).resolves.toBeUndefined();
+    expect(auth.isLoggedIn).toBe(true);
+    expect(useCsrfStore().tokenValue()).toBe("t");
+    vi.unstubAllGlobals();
+  });
+});

@@ -5,7 +5,7 @@ import axios from "axios";
 import api from "@/api/axios";
 import { EMPTY_STRING } from "@/lib/constants";
 import { useCsrfStore } from "@/stores/csrf";
-import { REDIRECT_MESSAGE_KEY } from "@/lib/session";
+import { saveRedirectMessage } from "@/lib/session";
 
 export type User = {
   id: string;
@@ -55,9 +55,8 @@ export const useAuthStore = defineStore("auth", () => {
   async function login(username: string, password: string): Promise<void> {
     const body = new URLSearchParams({ username, password });
     const { data } = await api.post<{ message?: string }>("/login", body);
-    if (data?.message) {
-      localStorage.setItem(REDIRECT_MESSAGE_KEY, data.message);
-    }
+    // 保存に失敗してもログインは続ける(saveRedirectMessage が失敗を握りつぶす)
+    if (data?.message) saveRedirectMessage(data.message);
     await fetchMe();
     // セッションローテーションでCSRFトークンが変わっている可能性があるため再取得
     await useCsrfStore().fetchCsrf();

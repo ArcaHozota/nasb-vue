@@ -22,7 +22,8 @@ test.describe("賛美歌一覧", () => {
     await expect(range).toHaveCSS("color", "rgb(75, 85, 99)");
     await expect(range).toHaveCSS("font-weight", "600");
     // 件数はメニューボタン(下線・枠なし)。ボタンと範囲の文字は同じ高さにそろう
-    const sizeButton = footer.getByRole("button", { name: "1ページの件数: 10件" });
+    // 読み上げ名は見えている文字(10件/ページ)を含む
+    const sizeButton = footer.getByRole("button", { name: "10件/ページ（1ページの件数）" });
     await expect(sizeButton).toHaveText("10件/ページ");
     await expect(footer.locator(".v-select, .v-field")).toHaveCount(0);
     const center = async (l: typeof range) => {
@@ -133,11 +134,11 @@ test.describe("賛美歌一覧", () => {
     await expect(page.getByText("11-11 件目 / 11件")).toBeVisible();
     const chevron = page.locator(".hymn-list__size-chevron");
     await expect(chevron).not.toHaveClass(/--open/);
-    await page.getByRole("button", { name: "1ページの件数: 10件" }).click();
+    await page.getByRole("button", { name: "10件/ページ（1ページの件数）" }).click();
     // 開くと矢印が上向きに回る
     await expect(chevron).toHaveClass(/hymn-list__size-chevron--open/);
     await page.locator(".v-menu .v-list").getByText("5件", { exact: true }).click();
-    await expect(page.getByRole("button", { name: "1ページの件数: 5件" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "5件/ページ（1ページの件数）" })).toBeVisible();
     // 閉じると下向きに戻る
     await expect(chevron).not.toHaveClass(/--open/);
     await expect(page.getByText("1-5 件目 / 11件")).toBeVisible();

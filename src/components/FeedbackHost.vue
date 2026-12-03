@@ -5,9 +5,25 @@
 // フォーカストラップ・背面スクロールのロックは v-dialog 側が担当する。
 import { computed, onBeforeUnmount, onMounted, watch } from "vue";
 import { storeToRefs } from "pinia";
-import { useFeedbackStore } from "@/stores/feedback";
+import { useFeedbackStore, type ConfirmOptions } from "@/stores/feedback";
+
+// 画面を通したテスト(Playwright)用の入口。自動操作のブラウザ(navigator.webdriver が true)でだけ、
+// 確認ダイアログを出す関数を window に置く(ダイアログを出すだけで、ほかの操作はできない)。
+// Pinia の内部に頼らずに、全文言のダイアログの大きさを確かめるために使う(e2e/dialog-size.spec.ts)。
+declare global {
+  interface Window {
+    __nasbFeedbackTest?: {
+      confirm: (text: string, title?: string, options?: ConfirmOptions) => Promise<boolean>;
+    };
+  }
+}
 
 const feedback = useFeedbackStore();
+if (typeof navigator !== "undefined" && navigator.webdriver) {
+  window.__nasbFeedbackTest = {
+    confirm: (text, title, options) => feedback.confirm(text, title, options),
+  };
+}
 const { dialog, toasts } = storeToRefs(feedback);
 
 // トースト・ダイアログの明朝体は、最初のトースト・ダイアログを出すときに読み込む(どの画面でも同じ書体で出す)

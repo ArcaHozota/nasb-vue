@@ -9,14 +9,22 @@ export const REDIRECT_MESSAGE_KEY = "redirectMessage";
 export const SESSION_EXPIRED_MESSAGE =
   "ログインの有効期限が切れました。もう一度ログインしてください。";
 
+/**
+ * 次の画面で1回だけ出すメッセージを localStorage に残す。
+ * ストレージが使えない環境(ブラウザの設定・容量など)では、メッセージ表示を諦めて処理は続ける。
+ */
+export function saveRedirectMessage(message: string) {
+  try {
+    localStorage.setItem(REDIRECT_MESSAGE_KEY, message);
+  } catch {
+    // 保存できなくても、ログインやホームへの移動は止めない
+  }
+}
+
 /** メッセージを残してホームへフルリロードで戻す */
 export function hardRedirectHome(message?: string) {
   if (typeof window === "undefined") return;
-  try {
-    if (message) localStorage.setItem(REDIRECT_MESSAGE_KEY, message);
-  } catch {
-    // ストレージが使えない環境ではメッセージ表示を諦める
-  }
+  if (message) saveRedirectMessage(message);
   // ユーザー操作ではない遷移なので、未保存の警告(beforeunload)は出さない
   useUnsavedGuard().setBypass();
   // 全画面遷移(フルリロード)が目的なので、router ではなく location を使う

@@ -35,12 +35,13 @@ const rangeText = computed(() => {
     <v-spacer />
     <v-menu location="top">
       <template #activator="{ props: menuProps, isActive }">
+        <!-- 読み上げ名は、見えている文字「10件/ページ」を先頭に含める(音声操作でその文字を言えば押せるように) -->
         <v-btn
           v-bind="menuProps"
           variant="text"
           color="primary"
           class="hymn-list__size-btn"
-          :aria-label="`1ページの件数: ${pageSize}件`"
+          :aria-label="`${pageSize}件/ページ（1ページの件数）`"
         >
           {{ pageSize }}件/ページ
           <!-- 矢印: メニューを開くと上向きに回り、閉じると下向きに戻る(サイドバーのユーザーメニューと同じ) -->
