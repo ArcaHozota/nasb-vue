@@ -20,6 +20,7 @@ import { EMPTY_STRING, extractMessage } from "@/lib/constants";
 import { fetchScoreKeysOrToast, invalidateScoreKeys } from "@/lib/scoreKeys";
 import { downloadScoreOrToast } from "@/lib/download";
 import { hymnNameSizeClass } from "@/lib/text";
+import { safeYoutubeUrl } from "@/lib/youtubeLink";
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/mainmenu-bg5.webp?no-inline";
 import HymnScoreModal from "@/components/HymnScoreModal.vue";
@@ -139,9 +140,10 @@ const rangeText = computed(() => {
 const rowNumber = (i: number) =>
   String((page.value - 1) * pageSize.value + i + 1).padStart(2, "0");
 
-// 行クリック: 曲のYouTubeリンクを新しいタブで開く
+// 行クリック: 曲のYouTubeリンクを新しいタブで開く(開いてよい形のリンクのときだけ)
 const openYoutube = (row: HymnSummary) => {
-  if (row.link) window.open(row.link, "_blank", "noopener,noreferrer");
+  const url = safeYoutubeUrl(row.link);
+  if (url) window.open(url, "_blank", "noopener,noreferrer");
 };
 
 // 検索欄は <form> にして、Enter での送信(日本語変換中の Enter は除く)をブラウザに任せる
@@ -399,14 +401,19 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
             <template #item="{ item: row, index: i }">
               <!-- 行をクリック(またはEnter)すると YouTube を新しいタブで開く。押すと Vuetify の波紋(v-ripple)が出る -->
               <tr
-                v-ripple="!!row.link"
-                :tabindex="row.link ? 0 : undefined"
+                v-ripple="!!safeYoutubeUrl(row.link)"
+                :tabindex="safeYoutubeUrl(row.link) ? 0 : undefined"
                 :aria-label="
-                  row.link ? `${row.nameJp}をYouTubeで開く` : undefined
+                  safeYoutubeUrl(row.link)
+                    ? `${row.nameJp}をYouTubeで開く`
+                    : undefined
                 "
                 :class="[
                   'hymn-list__row noto-serif',
-                  { 'is-link': row.link, 'is-stale': isFetching || isError },
+                  {
+                    'is-link': !!safeYoutubeUrl(row.link),
+                    'is-stale': isFetching || isError,
+                  },
                 ]"
                 @click="openYoutube(row)"
                 @keydown.enter.self="openYoutube(row)"

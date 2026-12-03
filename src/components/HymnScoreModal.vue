@@ -195,28 +195,37 @@ const chordText = () =>
           @change="onFilePick"
         />
         <!-- 調の選択: Vuetify の filter chip(選んだ調にチェックが付く) -->
-        <v-chip-group
+        <!-- 調の選択: Vuetify の v-item-group で1つだけ選び、チップを自前の枠で中央に並べる。
+             選んだ調は secondary の色とチェックで示す(v-chip-group の filter と同じ見た目) -->
+        <v-item-group
           :model-value="chord || undefined"
           :disabled="uploading"
-          color="secondary"
-          column
-          class="score-modal__keys justify-center mb-5"
+          role="group"
+          class="score-modal__keys mb-5"
           aria-label="調(長調)"
           @update:model-value="onChord"
         >
           <template v-for="(k, i) in MAJOR_KEYS" :key="k.value">
-            <v-chip
-              :value="k.value"
-              :aria-label="k.label"
-              variant="outlined"
-              filter
-            >
-              {{ k.label }}
-            </v-chip>
+            <v-item v-slot="{ isSelected, toggle }" :value="k.value">
+              <!-- link: チップの外にグループが無くても、押せるチップにする(フォーカス・キーボード操作・波紋) -->
+              <v-chip
+                link
+                role="button"
+                :aria-label="k.label"
+                :aria-pressed="isSelected"
+                :color="isSelected ? 'secondary' : undefined"
+                :prepend-icon="isSelected ? 'mdi-check' : undefined"
+                :disabled="uploading"
+                variant="outlined"
+                @click="toggle"
+              >
+                {{ k.label }}
+              </v-chip>
+            </v-item>
             <!-- 7個目のあとで必ず改行する(選ぶとチェックの分だけ幅が広がり、1段に入る数が変わるため) -->
             <div v-if="i === KEYS_PER_ROW - 1" class="score-modal__break" />
           </template>
-        </v-chip-group>
+        </v-item-group>
         <div class="d-flex align-end justify-center ga-5">
           <v-btn
             variant="outlined"
@@ -284,9 +293,12 @@ const chordText = () =>
   height: 3px;
   border-radius: 9999px;
 }
-/* チップを中央に寄せて折り返す */
-.score-modal__keys :deep(.v-slide-group__content) {
+/* チップを中央に寄せて折り返す(自前の枠) */
+.score-modal__keys {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
 }
 .score-modal__break {
   flex-basis: 100%;

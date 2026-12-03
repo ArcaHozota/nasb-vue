@@ -106,8 +106,10 @@ test("追加モーダル: 入力の案内を出し、空のまま追加すると
     const field = dialog.getByRole("textbox", { name, exact: true });
     await expect(field).toHaveCSS("font-family", /^"Noto Serif JP"/);
     await expect(field).toHaveCSS("font-weight", "600");
-    const labels = dialog.locator(".v-field-label").filter({ hasText: name });
-    await expect(labels.first()).toHaveCSS("font-weight", "600");
+    // ラベルは #label スロットの自前の要素(ゴシック体の semi-bold)
+    const label = dialog.locator(".hymn-form__label").filter({ hasText: name }).first();
+    await expect(label).toHaveCSS("font-weight", "600");
+    await expect(label).toHaveCSS("font-family", /^"Noto Sans JP"/);
   }
   await expect(
     dialog.getByText("すべての項目を入力してください"),

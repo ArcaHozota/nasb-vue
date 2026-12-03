@@ -52,14 +52,17 @@
   }
 }
 
+/* 書体の指定(その要素と中の要素)。!important は付けない:
+   このファイルは CSS のレイヤーの外なので、レイヤーの中にある Vuetify の書体の指定には !important なしで勝つ。
+   一方で、部品ごとのより詳しい書体の指定(例: 確認ダイアログの本文の明朝体)は、こちらに打ち消されずに効く */
 .noto-serif,
 .noto-serif * {
-  font-family: "Noto Serif JP", "Noto Serif KR", serif !important;
+  font-family: "Noto Serif JP", "Noto Serif KR", serif;
 }
 
 .noto-sans,
 .noto-sans * {
-  font-family: "Noto Sans JP", sans-serif !important;
+  font-family: "Noto Sans JP", sans-serif;
 }
 
 /* ロゴ(旧 .effect-shine) */

@@ -109,8 +109,10 @@ const onSearch = () => {
         aria-label="ホーム(検索をリセット)"
         @click="emit('reload')"
       >
-        <JerusalemCross :size="30" />
-        <span class="mobile-home__logo">NASB1995</span>
+        <span class="mobile-home__brand-inner">
+          <JerusalemCross :size="30" />
+          <span class="mobile-home__logo">NASB1995</span>
+        </span>
       </v-btn>
       <!-- 管理画面はモバイルではログインできない仕様のため、ログインボタンは置かない -->
     </header>
@@ -279,7 +281,10 @@ const onSearch = () => {
   color: #800020;
   letter-spacing: normal;
 }
-.mobile-home__brand :deep(.v-btn__content) {
+/* ロゴのボタンの中身(十字と文字)を自前の枠で並べ、間を空ける */
+.mobile-home__brand-inner {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
 }
 .mobile-home__logo {
@@ -372,7 +377,9 @@ const onSearch = () => {
   flex: 1;
   min-height: 0;
 }
-/* 1曲分を高さいっぱいにして、歌詞だけを中でスクロールさせる */
+/* 1曲分を高さいっぱいにして、歌詞だけを中でスクロールさせる。
+   v-window の高さはシートの中の残り(flex)で決まり、Vuetify の設定では中の枠(.v-window__container)に高さを渡せないため、
+   ここだけは Vuetify の部品の中に高さを指定する(設定で置き換えられない例外) */
 .mobile-sheet__window :deep(.v-window__container),
 .mobile-sheet__window :deep(.v-window-item) {
   height: 100%;

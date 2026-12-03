@@ -94,8 +94,10 @@ const caption = computed(() => {
         aria-label="ホーム(検索をリセット)"
         @click="emit('reload')"
       >
-        <JerusalemCross :size="33" />
-        <span class="desktop-home__logo">NASB1995</span>
+        <span class="desktop-home__brand-inner">
+          <JerusalemCross :size="33" />
+          <span class="desktop-home__logo">NASB1995</span>
+        </span>
       </v-btn>
 
       <!-- 検索欄。<form> にして Enter での送信(日本語変換中の Enter は除く)をブラウザに任せる -->
@@ -295,7 +297,10 @@ const caption = computed(() => {
   color: #800020;
   letter-spacing: normal;
 }
-.desktop-home__brand :deep(.v-btn__content) {
+/* ロゴのボタンの中身(十字と文字)を自前の枠で並べ、間を空ける */
+.desktop-home__brand-inner {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
 }
 .desktop-home__logo {

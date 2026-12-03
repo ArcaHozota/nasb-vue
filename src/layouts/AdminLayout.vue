@@ -215,12 +215,17 @@ const onSearch = () => {
     </template>
 
     <!-- ===== メインナビ ===== -->
-    <v-list bg-color="transparent" class="admin-nav text-ivory" aria-label="メニュー">
+    <!-- アイコンと文字の間は prepend-gap で 14px に詰める(既定は 32px) -->
+    <v-list
+      bg-color="transparent"
+      prepend-gap="14"
+      class="admin-nav text-ivory"
+      aria-label="メニュー"
+    >
       <v-list-item
         v-for="item in navItems"
         :key="item.key"
         :prepend-icon="item.icon"
-        :title="item.title"
         :active="item.isActive"
         :aria-current="item.isActive ? 'page' : undefined"
         rounded="0"
@@ -228,6 +233,10 @@ const onSearch = () => {
         :class="{ 'admin-nav__item--with-cross': item.isActive && !isRail }"
         @click="onNav(item)"
       >
+        <!-- 項目名は自前の要素で出し、大きさ・太さを指定する -->
+        <template #title>
+          <span class="admin-nav__title">{{ item.title }}</span>
+        </template>
         <template v-if="item.isActive && !isRail" #append>
           <JerusalemCross class="admin-nav__active-cross" />
         </template>
@@ -389,7 +398,7 @@ const onSearch = () => {
   border-left: 3px solid transparent;
   padding-inline-start: 13px !important;
 }
-.admin-nav__item :deep(.v-list-item-title) {
+.admin-nav__title {
   font-size: 0.9rem;
   letter-spacing: normal;
 }
@@ -406,20 +415,17 @@ const onSearch = () => {
   color: rgb(var(--v-theme-ivory));
   pointer-events: none;
 }
-/* アイコンと文字の間を詰める(既定は 32px) */
-.admin-nav__item :deep(.v-list-item__spacer) {
-  width: 14px !important;
-}
 /* 選択中は左端にアイボリーの線を表示し、info の背景で示す。 */
 .admin-nav__item.v-list-item--active {
   border-left-color: rgb(var(--v-theme-ivory));
   background: rgb(var(--v-theme-info));
 }
-.admin-nav__item.v-list-item--active :deep(.v-list-item-title) {
+.admin-nav__item.v-list-item--active .admin-nav__title {
   font-weight: 600;
 }
-.admin-nav__item.v-list-item--active :deep(.v-list-item__overlay) {
-  opacity: 0;
+/* 選択中に Vuetify が重ねる選択色は、その濃さ(テーマの変数)を0にして消す */
+.admin-nav__item {
+  --v-activated-opacity: 0;
 }
 
 /* ===== ユーザーメニュー ===== */
@@ -453,15 +459,6 @@ const onSearch = () => {
   .admin-search {
     width: 240px;
   }
-}
-.admin-search :deep(.v-field) {
-  --v-input-control-height: 32px;
-  font-size: 0.875rem;
-}
-.admin-search :deep(.v-field__input) {
-  min-height: 32px;
-  padding-top: 0;
-  padding-bottom: 0;
 }
 
 /* ===== メインエリア ===== */

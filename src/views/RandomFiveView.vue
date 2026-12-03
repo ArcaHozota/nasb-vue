@@ -11,6 +11,7 @@ import { EMPTY_STRING, extractMessage } from "@/lib/constants";
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/mainmenu-bg6.webp?no-inline";
 import Hint from "@/components/Hint.vue";
+import { safeYoutubeUrl } from "@/lib/youtubeLink";
 
 /** 出した検索。nonce は検索のたびに変える(同じキーワードでも毎回引き直すため) */
 type SearchRequest = { path: RandomPath; keyword: string; nonce: string };
@@ -246,7 +247,7 @@ const onCreatePlaylist = () =>
             v-for="(item, i) in records"
             :key="item.id ?? item.nameJp"
             v-ripple
-            :href="item.link"
+            :href="safeYoutubeUrl(item.link) ?? undefined"
             target="_blank"
             rel="noopener noreferrer"
             class="glass-item random-five__item"

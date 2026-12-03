@@ -489,8 +489,9 @@ const inputProps = computed(
   color: #fffff0;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
-.personal__breadcrumbs :deep(.v-breadcrumbs-item--disabled) {
-  opacity: 1;
+/* 最後の項目(今の画面)を Vuetify は無効の濃さで薄くするので、その濃さ(テーマの変数)を100%にする */
+.personal__breadcrumbs {
+  --v-disabled-opacity: 1;
 }
 /* カードの幅は、サイドバーの開閉にかかわらず、見えている画面の幅の62% */
 .personal__card {

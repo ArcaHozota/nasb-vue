@@ -23,7 +23,8 @@ test("本文エディタの名称・複数行・入力エラーを読み上げ�
   const addLabel = add.locator(".v-btn__content");
   await expect(addLabel).toHaveCSS("font-family", /^"Noto Serif JP"/);
   await expect(addLabel).toHaveCSS("font-weight", "700");
-  await expect(addLabel).toHaveCSS("color", "rgb(255, 255, 240)");
+  // 押せるときは、文字(自前の要素)をアイボリーにする
+  await expect(add.getByText("追加", { exact: true })).toHaveCSS("color", "rgb(255, 255, 240)");
 
   const addBox = (await add.boundingBox())!;
   const fieldsBox = (await page.locator(".book-addition__fields").boundingBox())!;

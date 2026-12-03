@@ -14,6 +14,7 @@ import { useUnsavedChanges } from "@/composables/useUnsavedChanges";
 import { useDuplicateCheck } from "@/composables/useDuplicateCheck";
 import { EMPTY_STRING, extractMessage } from "@/lib/constants";
 import { required } from "@/lib/form";
+import { youtubeLinkError } from "@/lib/youtubeLink";
 
 const props = defineProps<{
   mode: "add" | "edit";
@@ -198,7 +199,7 @@ const onSubmit = async () => {
   Object.assign(errors, {
     nameJp: required(f.nameJp),
     nameKr: required(f.nameKr),
-    link: required(f.link),
+    link: required(f.link) || youtubeLinkError(f.link),
     lyric: required(f.lyric),
   });
   if (Object.values(errors).some(Boolean)) {
@@ -294,60 +295,79 @@ const close = async () => {
             <v-text-field
               id="hymn-name-jp"
               v-model="nameJp"
-              label="日本語名称"
+              class="hymn-form__field"
               :disabled="saving"
               :error-messages="
                 errors.nameJp || jpCheck.error.value || undefined
               "
               :color="color"
               @blur="checkNameJp"
-            />
+            >
+              <template #label>
+                <span class="hymn-form__label">日本語名称</span>
+              </template>
+            </v-text-field>
           </v-col>
           <v-col cols="12" sm="6">
             <v-text-field
               id="hymn-name-kr"
               v-model="nameKr"
-              label="韓国語名称"
+              class="hymn-form__field"
               :disabled="saving"
               :error-messages="
                 errors.nameKr || krCheck.error.value || undefined
               "
               :color="color"
               @blur="checkNameKr"
-            />
+            >
+              <template #label>
+                <span class="hymn-form__label">韓国語名称</span>
+              </template>
+            </v-text-field>
           </v-col>
           <v-col cols="12">
             <v-text-field
               id="hymn-link"
               v-model="link"
-              label="リンク"
+              class="hymn-form__field"
               :disabled="saving"
               :error-messages="errors.link || undefined"
               :color="color"
-            />
+            >
+              <template #label>
+                <span class="hymn-form__label">リンク</span>
+              </template>
+            </v-text-field>
           </v-col>
           <v-col cols="12">
             <v-switch
               id="hymn-classic"
               v-model="classic"
-              label="クラシック"
               :disabled="saving"
               :color="color"
               inset
               hide-details
-            />
+            >
+              <template #label>
+                <span class="hymn-form__switch-label">クラシック</span>
+              </template>
+            </v-switch>
           </v-col>
           <v-col cols="12">
             <v-textarea
               id="hymn-lyric"
               v-model="lyric"
-              label="歌詞"
+              class="hymn-form__field"
               rows="8"
               no-resize
               :disabled="saving"
               :error-messages="errors.lyric || undefined"
               :color="color"
-            />
+            >
+              <template #label>
+                <span class="hymn-form__label">歌詞</span>
+              </template>
+            </v-textarea>
           </v-col>
         </v-row>
       </v-card-text>
@@ -374,16 +394,17 @@ const close = async () => {
 </template>
 
 <style scoped>
-.hymn-form :deep(.v-field-label) {
-  font-weight: 600;
-}
-
-.hymn-form :deep(.v-field__input) {
+/* 入力欄: 入力した文字は明朝体の semi-bold(欄に付けた自前のクラスから受け継ぐ) */
+.hymn-form__field {
   font-family: "Noto Serif JP", "Noto Serif KR", serif;
   font-weight: 600;
 }
-
-.hymn-form :deep(.v-switch .v-label) {
+/* ラベル(#label スロットの自前の要素): ゴシック体の semi-bold */
+.hymn-form__label {
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 600;
+}
+.hymn-form__switch-label {
   font-weight: 700;
 }
 </style>

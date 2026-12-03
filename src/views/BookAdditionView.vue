@@ -292,6 +292,10 @@ const onStore = async () => {
 };
 
 const isUpdate = computed(() => lookup.value === "found");
+// 「追加/更新」を押せないとき(保存中・章が未確定・既存節の照会中)
+const submitDisabled = computed(
+  () => saving.value || !chapterReady.value || lookup.value === "loading",
+);
 // 入力内容が既存の節と違う(「既存の内容を読み込む」を出す)か
 const differsFromExisting = computed(
   () =>
@@ -459,11 +463,19 @@ const jpError = computed(() => errors.textJp && !isFilled(textJp.value));
               variant="flat"
               class="book-addition__submit noto-serif font-weight-bold"
               :loading="saving"
-              :disabled="saving || !chapterReady || lookup === 'loading'"
-              :prepend-icon="isUpdate ? 'mdi-cross' : 'mdi-book-outline'"
+              :disabled="submitDisabled"
               @click="onStore"
             >
-              {{ isUpdate ? "更新" : "追加" }}
+              <!-- アイコンと文字は自前の要素で出し、押せるときはアイボリーにする -->
+              <template #prepend>
+                <v-icon
+                  :icon="isUpdate ? 'mdi-cross' : 'mdi-book-outline'"
+                  :color="submitDisabled ? undefined : 'ivory'"
+                />
+              </template>
+              <span :class="{ 'text-ivory': !submitDisabled }">{{
+                isUpdate ? "更新" : "追加"
+              }}</span>
             </v-btn>
           </div>
         </div>
@@ -534,9 +546,6 @@ const jpError = computed(() => errors.textJp && !isFilled(textJp.value));
 }
 .book-addition__ghost {
   visibility: hidden;
-}
-.book-addition__submit:not(:disabled) :deep(.v-btn__content) {
-  color: rgb(var(--v-theme-ivory));
 }
 @media (max-width: 767px) {
   .book-addition__ghost {

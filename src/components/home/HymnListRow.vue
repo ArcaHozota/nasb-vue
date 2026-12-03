@@ -23,13 +23,16 @@ defineProps<{
     class="hymn-row"
   >
     <template #prepend>
-      <span
-        v-if="searching"
-        class="hymn-row__dot"
-        :style="{ background: matchOf(hymn.lineNumber).dot }"
-        aria-hidden="true"
-      />
-      <span v-else class="hymn-row__no">{{ no }}</span>
+      <!-- 左の欄は幅 32px の自前の枠に入れる(丸と番号のどちらでも、曲名の位置をそろえる) -->
+      <span class="hymn-row__lead">
+        <span
+          v-if="searching"
+          class="hymn-row__dot"
+          :style="{ background: matchOf(hymn.lineNumber).dot }"
+          aria-hidden="true"
+        />
+        <span v-else class="hymn-row__no">{{ no }}</span>
+      </span>
     </template>
     <v-list-item-title class="hymn-row__jp">{{
       hymn.nameJp
@@ -54,15 +57,17 @@ defineProps<{
   padding-inline: var(--hymn-row-inset, 24px) !important;
   border-bottom: 1px solid #efe8da;
 }
-.hymn-row :deep(.v-list-item__prepend) {
+.hymn-row__lead {
+  display: inline-flex;
+  align-items: center;
   width: 32px;
 }
-/* 選んだ行は薄いクリーム色(Vuetify の選択色の重ねは消す) */
+/* 選んだ行は薄いクリーム色。Vuetify の選択色の重ねは、その濃さ(テーマの変数)を0にして消す */
+.hymn-row {
+  --v-activated-opacity: 0;
+}
 .hymn-row.v-list-item--active {
   background: #fbf0d6;
-}
-.hymn-row.v-list-item--active :deep(.v-list-item__overlay) {
-  opacity: 0;
 }
 .hymn-row__dot {
   width: 10px;

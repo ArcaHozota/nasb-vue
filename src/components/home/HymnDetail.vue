@@ -12,6 +12,7 @@ import { extractMessage } from "@/lib/constants";
 import { keyColor, keyLabel } from "@/lib/keySignature";
 import { countHits, lyricQueryOptions } from "@/lib/lyrics";
 import { scoreKeysQueryOptions } from "@/lib/scoreKeys";
+import { safeYoutubeUrl } from "@/lib/youtubeLink";
 import type { HymnSummary } from "@/api/hymns";
 import { matchOf } from "./match";
 
@@ -23,6 +24,8 @@ const props = defineProps<{
   compact?: boolean;
 }>();
 
+// YouTube のリンク。開いてよい形(http/https の YouTube)でなければボタンを押せなくする
+const youtubeUrl = computed(() => safeYoutubeUrl(props.hymn.link));
 const keysQuery = useQuery(scoreKeysQueryOptions(props.hymn.id));
 const lyricQuery = useQuery(lyricQueryOptions(props.hymn.id));
 const keys = computed(() => keysQuery.data.value ?? []);
@@ -95,7 +98,8 @@ const termsLabel = computed(() => props.terms.join("・"));
         <p class="hymn-detail__kr">{{ hymn.nameKr }}</p>
       </div>
       <v-btn
-        :href="hymn.link"
+        :href="youtubeUrl ?? undefined"
+        :disabled="!youtubeUrl"
         target="_blank"
         rel="noopener noreferrer"
         color="primary"
@@ -264,8 +268,8 @@ const termsLabel = computed(() => props.terms.join("・"));
 }
 /* 調ごとの色: 選んでいない調はその色の枠と文字、選んだ調はその色で塗りつぶす(文字色は Vuetify が見やすい方を選ぶ)。
    選んだ調に Vuetify が重ねる白い膜(選択の表示)は消し、指定どおりの色にする */
-.hymn-detail__key.v-chip--selected :deep(.v-chip__overlay) {
-  opacity: 0;
+.hymn-detail__key {
+  --v-activated-opacity: 0;
 }
 /* Vuetify の outlined は枠線 1px が外側に付き、flat には枠線が無いので、選んだ調だけ上下左右 1px 小さく見える。
    選んだ調にも透明な枠線 1px を付けて、同じ大きさにそろえる(背景は枠線の下まで塗られる) */

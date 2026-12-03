@@ -7,6 +7,8 @@
 ## 2. 基本方針
 
 - 部品は Vuetify 4 の標準部品を使い、押したときの波紋（ripple）やホバーの表示など Vuetify 本来の効果を活かす。独自の見た目に作り込むのは、標準部品で表せない場合に限る。
+- Vuetify の部品の中（`.v-field__input` などの内部の要素）を CSS で書き換えない（`:deep(.v-…)` を使わない）。見た目は部品の設定（`density`・`color`・`prepend-gap` 等）、スロットに入れた自前の要素、自前のクラスに付けた Vuetify のテーマの変数（例: 選択色を消す `--v-activated-opacity: 0`、無効の薄さをやめる `--v-disabled-opacity: 1`）で指定する。例外は、設定で置き換えられないモバイルのシートの `v-window` の高さだけとする。
+- 書体のクラス（`main.css` の `.noto-serif`・`.noto-sans`）には `!important` を付けない。CSS のレイヤーの外にあるので Vuetify の書体の指定には勝ち、部品ごとのより詳しい書体の指定は打ち消さない。
 - ボタンの文字は大文字化しない（`VBtn` の既定クラス `text-none`）。
 - 文字の大きさのクラスは Vuetify 4 の Material Design 3 の名前（`text-title-large`、`text-title-medium`、`text-body-medium`、`text-body-small`、`text-headline-medium` 等）を使う。Vuetify 3 までの `text-h6` 等は無い。
 - アイコンは Material Design Icons を `src/plugins/icons.ts` に登録した SVG で使い、テンプレートでは `mdi-xxx` の名前で書く。新しいアイコンは同ファイルに追加する。
@@ -169,11 +171,12 @@ PC・モバイルのホームの調のチップは、選んでいない調をそ
 - モーダルのタイトルと「クラシック」のラベルは太字（700）で表示する。日本語名称・韓国語名称・リンク・歌詞のラベルはセミボールド（600）、入力内容は Noto Serif JP のセミボールド（600）で表示し、韓国語の字形には Noto Serif KR を使う。
 - タイトルの下に、更新では「最終更新者：…」、追加では「すべての項目を入力してください」を出し、追加と更新でタイトル部分の高さをそろえる。
 - 空欄のエラー文言は「入力してください。」とする。
+- リンクは YouTube の http/https のURL（`youtu.be`・`youtube.com` 等）だけ受け付け、違えば「YouTube のリンク（https://youtu.be/… または https://www.youtube.com/…）を入力してください。」と示す。
 
 ### 7.4 楽譜アップロードモーダル
 
 - タイトルと閉じるボタン、線の色は `secondary`。閉じるボタンは右上。
-- 調は Vuetify の filter chip（`v-chip-group`）で、1段目7個・2段目5個に固定する（A〜E♭ / E〜A♭）。
+- 調は Vuetify の `v-item-group` で1つだけ選び、`v-chip`（outlined）を自前の枠で中央に並べて、1段目7個・2段目5個に固定する（A〜E♭ / E〜A♭）。選んだ調は `secondary` の色とチェックのアイコンで示す。
 
 ### 7.5 ユーザー情報（`src/views/PersonalView.vue`）
 
