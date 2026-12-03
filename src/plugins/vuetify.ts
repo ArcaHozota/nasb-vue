@@ -19,6 +19,26 @@ const nasbLight: ThemeDefinition = {
     error: "#800020",
     ivory: "#fffff0",
     sidebar: "#252530", // 管理画面のサイドバー・上部バー
+    // ===== ホームの色(PC・モバイル。docs/UIGuidelines.md の 3.2) =====
+    "home-bg": "#f4f0e7", // ページの背景
+    "home-header": "#fdfaf2", // ヘッダーの背景
+    "home-border": "#e8e0cf", // カードの枠
+    "home-divider": "#efe8da", // 一覧の行の区切り
+    "home-selected": "#fbf0d6", // 選択中の行の背景
+    "home-text": "#2b1d14", // 本文の文字
+    "home-muted": "#6b5d4a", // 補足の文字
+    "home-subtle": "#8a7a64", // さらに控えめな文字・飾り
+    "home-field": "#d9cfbc", // 検索欄の枠・シートの取っ手
+    "home-ink": "#4a3426", // 五線譜の文字・飾りの影
+    "home-gold": "#c9b48d", // 五線譜のホバーの枠・飾りの縁
+    "home-gold-light": "#b8a888", // 五線譜の無効の文字・飾りの明るい縁
+    "home-hover": "#f3e8cf", // 五線譜のホバーの背景
+    // ===== 一致度の色(src/lib/match.ts。「一致」は primary) =====
+    "match-cadmium": "#14653a", // よく一致
+    "match-naples": "#8a6400", // やや一致(文字・チップ)
+    "match-naples-dot": "#d4a72c", // やや一致(丸)
+    "match-related": "#6b6b73", // 関連(文字・チップ)
+    "match-related-dot": "#c9c9cf", // 関連(丸)
   },
 };
 

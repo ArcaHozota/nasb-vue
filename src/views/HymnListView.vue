@@ -21,6 +21,7 @@ import { fetchScoreKeysOrToast, invalidateScoreKeys } from "@/lib/scoreKeys";
 import { downloadScoreOrToast } from "@/lib/download";
 import { hymnNameSizeClass } from "@/lib/text";
 import { safeYoutubeUrl } from "@/lib/youtubeLink";
+import { matchOf } from "@/lib/match";
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/mainmenu-bg5.webp?no-inline";
 import HymnScoreModal from "@/components/HymnScoreModal.vue";
@@ -28,19 +29,11 @@ import HymnFormModal from "@/components/HymnFormModal.vue";
 import Hint from "@/components/Hint.vue";
 import ClampText from "@/components/ClampText.vue";
 import ScoreKeyPopover from "@/components/ScoreKeyPopover.vue";
+import HymnListFooter from "@/components/HymnListFooter.vue";
 
-// 検索時に「番号」列へ出す一致度(lineNumber の値 → 表示)
-const MATCH_LEVEL: Record<string, { label: string; chip: string }> = {
-  CADMIUM: { label: "よく一致", chip: "match-chip--cadmium" },
-  BURGUNDY: { label: "一致", chip: "match-chip--burgundy" },
-  NAPLES: { label: "やや一致", chip: "match-chip--naples" },
-};
-const MATCH_RELATED = { label: "関連", chip: "match-chip--related" };
 // 操作列のアイコンボタンの見た目(Vuetify の v-btn の variant)。
 // text: 枠・背景なしの丸いボタン(ホバーで薄い丸、押すと波紋)。tonal / outlined / flat / plain にも変えられる
 const ACTION_VARIANT = "text" as const;
-// 1ページの件数の選択肢(フッターの「10件/ページ ▾」のメニュー)
-const PAGE_SIZE_OPTIONS = [5, 10, 15];
 
 const feedback = useFeedbackStore();
 const queryClient = useQueryClient();
@@ -97,8 +90,6 @@ watch([isFetching, totalPages], () => {
 const isSearching = computed(
   () => submittedKeyword.value.trim() !== EMPTY_STRING,
 );
-const matchLevel = (row: HymnSummary) =>
-  MATCH_LEVEL[row.lineNumber] ?? MATCH_RELATED;
 // 表の見出し(v-data-table-server の headers)。並べ替えはしない
 const headers = computed(() => [
   {
@@ -130,13 +121,6 @@ const headers = computed(() => [
     sortable: false,
   },
 ]);
-// フッターの範囲の文字(Vuetify の表の標準フッターと同じ形「1-10 件目 / 350件」)
-const rangeText = computed(() => {
-  const total = totalRecords.value;
-  const start = total === 0 ? 0 : (page.value - 1) * pageSize.value + 1;
-  const end = Math.min(page.value * pageSize.value, total);
-  return `${start}-${end} 件目 / ${total}件`;
-});
 const rowNumber = (i: number) =>
   String((page.value - 1) * pageSize.value + i + 1).padStart(2, "0");
 
@@ -350,53 +334,13 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
                  更新に失敗して前回の一覧を出しているときは、左に知らせる -->
             <template v-if="data" #bottom>
               <v-divider />
-              <div class="hymn-list__footer">
-                <span v-if="isError" class="hymn-list__stale-note"
-                  >（前回取得時）</span
-                >
-                <v-spacer />
-                <v-menu location="top">
-                  <template #activator="{ props: menuProps, isActive }">
-                    <v-btn
-                      v-bind="menuProps"
-                      variant="text"
-                      color="primary"
-                      class="hymn-list__size-btn"
-                      :aria-label="`1ページの件数: ${pageSize}件`"
-                    >
-                      {{ pageSize }}件/ページ
-                      <!-- 矢印: メニューを開くと上向きに回り、閉じると下向きに戻る(サイドバーのユーザーメニューと同じ) -->
-                      <template #append>
-                        <v-icon
-                          icon="mdi-chevron-down"
-                          class="hymn-list__size-chevron"
-                          :class="{ 'hymn-list__size-chevron--open': isActive }"
-                        />
-                      </template>
-                    </v-btn>
-                  </template>
-                  <v-list density="compact" aria-label="1ページの件数">
-                    <v-list-item
-                      v-for="n in PAGE_SIZE_OPTIONS"
-                      :key="n"
-                      :title="`${n}件`"
-                      :active="n === pageSize"
-                      color="primary"
-                      @click="onPageSizeChange(n)"
-                    />
-                  </v-list>
-                </v-menu>
-                <span class="hymn-list__range">{{ rangeText }}</span>
-                <v-pagination
-                  v-model="page"
-                  :length="totalPages"
-                  :total-visible="0"
-                  show-first-last-page
-                  variant="plain"
-                  density="comfortable"
-                  rounded
-                />
-              </div>
+              <HymnListFooter
+                v-model:page="page"
+                :page-size="pageSize"
+                :total-records="totalRecords"
+                :stale="isError"
+                @update:page-size="onPageSizeChange"
+              />
             </template>
             <template #item="{ item: row, index: i }">
               <!-- 行をクリック(またはEnter)すると YouTube を新しいタブで開く。押すと Vuetify の波紋(v-ripple)が出る -->
@@ -419,12 +363,17 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
                 @keydown.enter.self="openYoutube(row)"
               >
                 <td class="text-center">
-                  <span
+                  <!-- 検索中は一致度(ホームと同じ定義・色。src/lib/match.ts) -->
+                  <v-chip
                     v-if="isSearching"
-                    :class="['match-chip', matchLevel(row).chip]"
+                    :color="matchOf(row.lineNumber).color"
+                    variant="tonal"
+                    size="small"
+                    label
+                    class="font-weight-bold"
                   >
-                    {{ matchLevel(row).label }}
-                  </span>
+                    {{ matchOf(row.lineNumber).label }}
+                  </v-chip>
                   <span v-else class="hymn-list__no">{{ rowNumber(i) }}</span>
                 </td>
                 <!-- 長い名称は文字サイズを縮小。2行まで折り返し、それ以上は「…」で省略(省略時のみホバーで全文) -->
@@ -572,34 +521,6 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
   color: #4b5563;
   font-weight: 700;
 }
-/* フッター(自前の枠): surface の背景、文字は濃い灰色の semi-bold(中の文字はこの色・太さを受け継ぐ) */
-.hymn-list__footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px 4px 16px;
-  background: rgb(var(--v-theme-surface));
-  color: #4b5563;
-  font-weight: 600;
-}
-.hymn-list__size-btn {
-  letter-spacing: normal;
-}
-.hymn-list__size-chevron {
-  transition: transform 0.2s;
-}
-.hymn-list__size-chevron--open {
-  transform: rotate(180deg);
-}
-.hymn-list__range {
-  min-width: 116px;
-  padding: 0 8px;
-  text-align: end;
-}
-.hymn-list__stale-note {
-  font-size: 0.875rem;
-  color: rgb(var(--v-theme-error));
-}
 .hymn-list__row.is-link {
   cursor: pointer;
 }
@@ -625,28 +546,5 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
 }
 .hymn-list__name--kr {
   word-break: keep-all;
-}
-.match-chip {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.match-chip--cadmium {
-  background: #d1fae5;
-  color: #065f46;
-}
-.match-chip--burgundy {
-  background: #ffe4e6;
-  color: #800020;
-}
-.match-chip--naples {
-  background: #fef3c7;
-  color: #78350f;
-}
-.match-chip--related {
-  background: #f3f4f6;
-  color: #4b5563;
 }
 </style>

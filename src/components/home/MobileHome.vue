@@ -9,7 +9,7 @@ import type { HymnSummary } from "@/api/hymns";
 import JerusalemCross from "@/components/JerusalemCross.vue";
 import HymnDetail from "@/components/home/HymnDetail.vue";
 import HymnListRow from "@/components/home/HymnListRow.vue";
-import { hymnNo } from "./match";
+import { hymnNo } from "@/lib/match";
 
 const props = defineProps<{
   /** 読み込み済みの曲(先頭から) */
@@ -128,7 +128,7 @@ const onSearch = () => {
           hide-details
           single-line
           bg-color="white"
-          base-color="#d9cfbc"
+          base-color="home-field"
           color="primary"
           enterkeyhint="search"
           placeholder="曲名・歌詞のキーワードで検索"
@@ -259,8 +259,8 @@ const onSearch = () => {
 <style scoped>
 .mobile-home {
   min-height: 100svh;
-  background: #f4f0e7;
-  color: #2b1d14;
+  background: rgb(var(--v-theme-home-bg));
+  color: rgb(var(--v-theme-home-text));
   font-family: "Noto Sans JP", sans-serif;
 }
 .mobile-home__bar {
@@ -272,13 +272,13 @@ const onSearch = () => {
   justify-content: space-between;
   height: 56px;
   padding: 0 12px 0 6px;
-  border-bottom: 1px solid #e8e0cf;
-  background: #fdfaf2;
+  border-bottom: 1px solid rgb(var(--v-theme-home-border));
+  background: rgb(var(--v-theme-home-header));
 }
 .mobile-home__brand {
   height: auto !important;
   padding: 6px 8px !important;
-  color: #800020;
+  color: rgb(var(--v-theme-primary));
   letter-spacing: normal;
 }
 /* ロゴのボタンの中身(十字と文字)を自前の枠で並べ、間を空ける */
@@ -297,28 +297,28 @@ const onSearch = () => {
   padding: 16px 12px 32px;
 }
 .mobile-home__icon {
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .mobile-home__caption {
   margin: 14px 4px 8px;
   font-size: 0.8125rem;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .mobile-home__notice {
   margin: 0 4px 8px;
   font-size: 0.75rem;
-  color: #8a6400;
+  color: rgb(var(--v-theme-match-naples));
 }
 .mobile-home__card {
-  border: 1px solid #e8e0cf;
+  border: 1px solid rgb(var(--v-theme-home-border));
   /* 一覧の行の左右の余白(PC版より狭く) */
   --hymn-row-inset: 16px;
 }
 .mobile-home__skeleton {
-  border-bottom: 1px solid #efe8da;
+  border-bottom: 1px solid rgb(var(--v-theme-home-divider));
 }
 .mobile-home__empty {
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .mobile-home__infinite {
   overflow: visible;
@@ -326,7 +326,7 @@ const onSearch = () => {
 .mobile-home__end {
   padding: 16px 0;
   font-size: 0.75rem;
-  color: #8a7a64;
+  color: rgb(var(--v-theme-home-subtle));
 }
 .mobile-home__verse {
   margin-top: 20px;
@@ -335,7 +335,7 @@ const onSearch = () => {
   font-size: 0.8125rem;
   line-height: 1.7;
   text-align: center;
-  color: #8a7a64;
+  color: rgb(var(--v-theme-home-subtle));
 }
 
 /* ===== 詳細シート ===== */
@@ -359,19 +359,19 @@ const onSearch = () => {
   width: 40px;
   height: 4px;
   border-radius: 2px;
-  background: #d9cfbc;
+  background: rgb(var(--v-theme-home-field));
   translate: -50% 0;
 }
 .mobile-sheet__pos {
   margin-top: 8px;
   font-size: 0.75rem;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .mobile-sheet__close {
   position: absolute;
   top: 4px;
   right: 4px;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .mobile-sheet__window {
   flex: 1;

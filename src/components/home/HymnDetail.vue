@@ -14,7 +14,7 @@ import { countHits, lyricQueryOptions } from "@/lib/lyrics";
 import { scoreKeysQueryOptions } from "@/lib/scoreKeys";
 import { safeYoutubeUrl } from "@/lib/youtubeLink";
 import type { HymnSummary } from "@/api/hymns";
-import { matchOf } from "./match";
+import { matchOf } from "@/lib/match";
 
 const props = defineProps<{
   hymn: HymnSummary;
@@ -87,7 +87,7 @@ const termsLabel = computed(() => props.terms.join("・"));
       <div class="hymn-detail__heading">
         <v-chip
           v-if="match"
-          :color="match.chip"
+          :color="match.color"
           variant="tonal"
           size="small"
           class="hymn-detail__match"
@@ -216,8 +216,8 @@ const termsLabel = computed(() => props.terms.join("・"));
   min-width: 0;
   min-height: 0;
   padding: 28px 40px 0;
-  border: 1px solid #e8e0cf;
-  color: #2b1d14;
+  border: 1px solid rgb(var(--v-theme-home-border));
+  color: rgb(var(--v-theme-home-text));
 }
 .hymn-detail__head {
   display: flex;
@@ -242,7 +242,7 @@ const termsLabel = computed(() => props.terms.join("・"));
   margin-top: 4px;
   font-family: "Noto Serif KR", serif;
   font-size: 1.25rem;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .hymn-detail__yt {
   flex-shrink: 0;
@@ -259,7 +259,7 @@ const termsLabel = computed(() => props.terms.join("・"));
 .hymn-detail__keys-label,
 .hymn-detail__keys-note {
   font-size: 0.875rem;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .hymn-detail__key {
   min-width: 48px;
@@ -281,17 +281,17 @@ const termsLabel = computed(() => props.terms.join("・"));
 }
 .hymn-detail__err {
   font-size: 0.875rem;
-  color: #800020;
+  color: rgb(var(--v-theme-primary));
 }
 .hymn-detail__hits {
   margin-top: 16px;
   font-size: 0.8125rem;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .hymn-detail__divider {
   flex-shrink: 0;
   margin-top: 12px;
-  border-color: #e8e0cf;
+  border-color: rgb(var(--v-theme-home-border));
   opacity: 1;
 }
 .hymn-detail__lyric-scroll {
@@ -309,7 +309,7 @@ const termsLabel = computed(() => props.terms.join("・"));
   overflow-wrap: anywhere;
 }
 .hymn-detail__muted {
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 
 /* ===== モバイル(compact) ===== */

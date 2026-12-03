@@ -4,7 +4,7 @@
 //   検索なし : 左に通し番号
 // 行の高さは 64px(PC版は10行で一覧の高さにぴったり収まる)。
 import type { HymnSummary } from "@/api/hymns";
-import { matchOf } from "./match";
+import { matchOf } from "@/lib/match";
 
 defineProps<{
   hymn: HymnSummary;
@@ -27,8 +27,7 @@ defineProps<{
       <span class="hymn-row__lead">
         <span
           v-if="searching"
-          class="hymn-row__dot"
-          :style="{ background: matchOf(hymn.lineNumber).dot }"
+          :class="['hymn-row__dot', `bg-${matchOf(hymn.lineNumber).dot}`]"
           aria-hidden="true"
         />
         <span v-else class="hymn-row__no">{{ no }}</span>
@@ -41,7 +40,9 @@ defineProps<{
       hymn.nameKr
     }}</v-list-item-subtitle>
     <template v-if="searching" #append>
-      <span :class="['hymn-row__match', matchOf(hymn.lineNumber).tone]">{{
+      <span
+        :class="['hymn-row__match', `text-${matchOf(hymn.lineNumber).color}`]"
+        >{{
         matchOf(hymn.lineNumber).label
       }}</span>
     </template>
@@ -55,7 +56,7 @@ defineProps<{
   padding-block: 0 !important;
   box-sizing: border-box;
   padding-inline: var(--hymn-row-inset, 24px) !important;
-  border-bottom: 1px solid #efe8da;
+  border-bottom: 1px solid rgb(var(--v-theme-home-divider));
 }
 .hymn-row__lead {
   display: inline-flex;
@@ -67,7 +68,7 @@ defineProps<{
   --v-activated-opacity: 0;
 }
 .hymn-row.v-list-item--active {
-  background: #fbf0d6;
+  background: rgb(var(--v-theme-home-selected));
 }
 .hymn-row__dot {
   width: 10px;
@@ -77,7 +78,7 @@ defineProps<{
 .hymn-row__no {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #800020;
+  color: rgb(var(--v-theme-primary));
 }
 .hymn-row__jp {
   font-family: "Noto Serif JP", serif;
@@ -89,24 +90,12 @@ defineProps<{
   font-family: "Noto Serif KR", serif;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
   opacity: 1;
 }
 .hymn-row__match {
   padding-left: 12px;
   font-size: 0.8125rem;
   font-weight: 600;
-}
-.tone-cadmium {
-  color: #14653a;
-}
-.tone-burgundy {
-  color: #800020;
-}
-.tone-naples {
-  color: #8a6400;
-}
-.tone-related {
-  color: #6b6b73;
 }
 </style>

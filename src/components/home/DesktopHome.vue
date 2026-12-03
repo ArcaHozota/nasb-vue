@@ -9,7 +9,7 @@ import type { HymnSummary } from "@/api/hymns";
 import HymnDetail from "@/components/home/HymnDetail.vue";
 import JerusalemCross from "@/components/JerusalemCross.vue";
 import HymnListRow from "@/components/home/HymnListRow.vue";
-import { hymnNo } from "./match";
+import { hymnNo } from "@/lib/match";
 
 const props = defineProps<{
   records: HymnSummary[];
@@ -114,7 +114,7 @@ const caption = computed(() => {
           hide-details
           single-line
           bg-color="white"
-          base-color="#d9cfbc"
+          base-color="home-field"
           color="primary"
           placeholder="曲名・歌詞のキーワードで検索してください"
           aria-label="キーワード"
@@ -275,8 +275,8 @@ const caption = computed(() => {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  background: #f4f0e7;
-  color: #2b1d14;
+  background: rgb(var(--v-theme-home-bg));
+  color: rgb(var(--v-theme-home-text));
   font-family: "Noto Sans JP", sans-serif;
 }
 
@@ -288,13 +288,13 @@ const caption = computed(() => {
   gap: 24px;
   height: 64px;
   padding: 0 32px 0 24px;
-  border-bottom: 1px solid #e8e0cf;
-  background: #fdfaf2;
+  border-bottom: 1px solid rgb(var(--v-theme-home-border));
+  background: rgb(var(--v-theme-home-header));
 }
 .desktop-home__brand {
   height: auto !important;
   padding: 6px 10px !important;
-  color: #800020;
+  color: rgb(var(--v-theme-primary));
   letter-spacing: normal;
 }
 /* ロゴのボタンの中身(十字と文字)を自前の枠で並べ、間を空ける */
@@ -313,14 +313,14 @@ const caption = computed(() => {
   width: min(400px, 36vw);
 }
 .desktop-home__search-icon {
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .desktop-home__login {
   margin-left: auto;
   padding: 0 20px !important;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: #2b1d14 !important;
+  color: rgb(var(--v-theme-home-text)) !important;
 }
 
 /* ===== 左右のカード ===== */
@@ -342,7 +342,7 @@ const caption = computed(() => {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border: 1px solid #e8e0cf;
+  border: 1px solid rgb(var(--v-theme-home-border));
 }
 .desktop-home__list-card {
   --hymn-row-height: 64px;
@@ -352,14 +352,14 @@ const caption = computed(() => {
 .desktop-home__caption {
   flex-shrink: 0;
   padding: 14px 24px;
-  border-bottom: 1px solid #efe8da;
+  border-bottom: 1px solid rgb(var(--v-theme-home-divider));
   font-size: 0.8125rem;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .desktop-home__notice {
   padding: 8px 24px 0;
   font-size: 0.75rem;
-  color: #8a6400;
+  color: rgb(var(--v-theme-match-naples));
 }
 .desktop-home__list-body {
   position: relative;
@@ -414,10 +414,10 @@ const caption = computed(() => {
   block-size: 13px;
   transform: translateY(-50%);
   border-radius: 50%;
-  background: #6b5d4a;
+  background: rgb(var(--v-theme-home-muted));
   box-shadow:
-    inset 0 2px 2px #4a3426,
-    0 0 0 1px #c9b48d;
+    inset 0 2px 2px rgb(var(--v-theme-home-ink)),
+    0 0 0 1px rgb(var(--v-theme-home-gold));
 }
 .desktop-home__ring::before {
   inset-inline-start: calc(var(--ring-stroke) / 2);
@@ -431,17 +431,17 @@ const caption = computed(() => {
   inset-block: 0;
   inset-inline: calc(var(--ring-hole-width) / 2);
   box-sizing: border-box;
-  border: solid #8a7a64;
-  border-top-color: #b8a888;
+  border: solid rgb(var(--v-theme-home-subtle));
+  border-top-color: rgb(var(--v-theme-home-gold-light));
   border-width: var(--ring-stroke) var(--ring-stroke) 0;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 }
 .desktop-home__skeleton {
-  border-bottom: 1px solid #efe8da;
+  border-bottom: 1px solid rgb(var(--v-theme-home-divider));
 }
 .desktop-home__empty {
   flex: 1;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 
 /* ページ送り */
@@ -451,9 +451,9 @@ const caption = computed(() => {
   align-items: center;
   justify-content: space-between;
   padding: 6px 12px;
-  border-top: 1px solid #efe8da;
+  border-top: 1px solid rgb(var(--v-theme-home-divider));
   font-size: 0.875rem;
-  color: #6b5d4a;
+  color: rgb(var(--v-theme-home-muted));
 }
 .desktop-home__pager-btn {
   letter-spacing: normal;
@@ -461,6 +461,6 @@ const caption = computed(() => {
 .desktop-home__placeholder {
   align-items: center;
   justify-content: center;
-  color: #8a7a64;
+  color: rgb(var(--v-theme-home-subtle));
 }
 </style>

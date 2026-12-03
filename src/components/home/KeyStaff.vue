@@ -144,7 +144,7 @@ const flatPath = (cx: number, cy: number) => {
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #4a3426;
+  color: rgb(var(--v-theme-home-ink));
   font-size: 1rem;
   line-height: 1.5;
   text-align: left;
@@ -153,15 +153,15 @@ const flatPath = (cx: number, cy: number) => {
     border-color 0.15s;
 }
 .key-staff:not(:disabled):hover {
-  border-color: #c9b48d;
-  background: #f3e8cf;
+  border-color: rgb(var(--v-theme-home-gold));
+  background: rgb(var(--v-theme-home-hover));
 }
 .key-staff:focus-visible {
-  outline: 2px solid #800020;
+  outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
 }
 .key-staff:disabled {
-  color: #b8a888;
+  color: rgb(var(--v-theme-home-gold-light));
 }
 .key-staff svg {
   flex-shrink: 0;
@@ -183,6 +183,6 @@ const flatPath = (cx: number, cy: number) => {
   gap: 4px;
   font-size: 0.75rem;
   line-height: 1.5;
-  color: #800020;
+  color: rgb(var(--v-theme-primary));
 }
 </style>
