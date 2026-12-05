@@ -20,7 +20,8 @@ defineProps<{
     data-hymn-row
     :active="active"
     :aria-current="active ? 'true' : undefined"
-    class="hymn-row"
+    min-height="0"
+    :class="['hymn-row py-0', { 'hymn-row--active': active }]"
   >
     <template #prepend>
       <!-- 左の欄は幅 32px の自前の枠に入れる(丸と番号のどちらでも、曲名の位置をそろえる) -->
@@ -52,10 +53,8 @@ defineProps<{
 <style scoped>
 .hymn-row {
   height: var(--hymn-row-height, 64px);
-  min-height: 0 !important;
-  padding-block: 0 !important;
   box-sizing: border-box;
-  padding-inline: var(--hymn-row-inset, 24px) !important;
+  padding-inline: var(--hymn-row-inset, 24px);
   border-bottom: 1px solid rgb(var(--v-theme-home-divider));
 }
 .hymn-row__lead {
@@ -67,7 +66,7 @@ defineProps<{
 .hymn-row {
   --v-activated-opacity: 0;
 }
-.hymn-row.v-list-item--active {
+.hymn-row--active {
   background: rgb(var(--v-theme-home-selected));
 }
 .hymn-row__dot {

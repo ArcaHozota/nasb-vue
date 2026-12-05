@@ -5,6 +5,3 @@ import { EMPTY_STRING } from "@/lib/constants";
 /** 必須チェック。OKなら空文字、NGならエラーメッセージを返す。 */
 export const required = (v: string) =>
   !!v && v.trim() !== EMPTY_STRING ? EMPTY_STRING : "入力してください。";
-
-/** URLSearchParams.get() の null を空文字に正規化する。 */
-export const asStr = (v: string | null) => v ?? EMPTY_STRING;

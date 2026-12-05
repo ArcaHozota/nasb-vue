@@ -15,6 +15,8 @@ const nasbLight: ThemeDefinition = {
     secondary: "#003399",
     success: "#355e3b",
     warning: "#f6c91c",
+    // warning で塗りつぶした部品の文字色(PCホームの「ログイン」。Vuetify が自動で選ぶ白・黒の代わり)
+    "on-warning": "#2b1d14",
     info: "#353542",
     error: "#800020",
     ivory: "#fffff0",
@@ -39,6 +41,14 @@ const nasbLight: ThemeDefinition = {
     "match-naples-dot": "#d4a72c", // やや一致(丸)
     "match-related": "#6b6b73", // 関連(文字・チップ)
     "match-related-dot": "#c9c9cf", // 関連(丸)
+    // ===== 管理画面・ログインの色(docs/UIGuidelines.md の 3.5) =====
+    "admin-text": "#4b5563", // 表の見出し・フッター・入力欄のラベル(濃い灰色)
+    "admin-muted": "#6b7280", // 一覧の番号
+    "admin-border": "#e5e7eb", // 一覧表の枠
+    "admin-ink": "#374151", // 調のふきだしの文字・韓国語名
+    "hymn-name": "#006b3c", // ランダム選択の曲名(日本語)
+    youtube: "#c4302b", // YouTube のアイコン
+    "login-accent": "#f3e3c3", // ログインの入力欄(入力中の枠・ラベル)
   },
 };
 

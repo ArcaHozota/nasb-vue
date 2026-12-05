@@ -542,7 +542,7 @@ const jpError = computed(() => errors.textJp && !isFilled(textJp.value));
   align-items: center;
   gap: 4px;
   font-size: 0.875rem;
-  color: #4b5563;
+  color: rgb(var(--v-theme-admin-text));
 }
 .book-addition__ghost {
   visibility: hidden;

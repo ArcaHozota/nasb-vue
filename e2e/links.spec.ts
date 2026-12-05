@@ -51,6 +51,39 @@ test("賛美歌一覧: YouTube 以外のリンクの行は押せる行にせず�
   await expect.poll(() => opened).toEqual(["https://youtu.be/AAAAAAAAAAA"]);
 });
 
+test("ランダム選択: YouTube のリンクの曲だけを押せる行(リンク)にし、ほかは押せない普通の行にする", async ({ page }) => {
+  await mockApi(page, { loggedIn: true, hymns: hymnsWithLinks() });
+  await page.goto("/hymns/random-five");
+  const input = page.getByRole("search").getByLabel("キーワード");
+  await input.fill("愛");
+  await input.press("Enter");
+
+  const items = page.locator(".random-five__item");
+  await expect(items).toHaveCount(3);
+  // 1曲目(youtu.be): 新しいタブで開くリンク。YouTube のアイコンを出す
+  const link = items.nth(0);
+  await expect(link).toHaveJSProperty("tagName", "A");
+  await expect(link).toHaveAttribute("href", "https://youtu.be/AAAAAAAAAAA");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link.locator(".v-icon")).toHaveCount(1);
+  await expect(link.locator(".v-icon")).toHaveCSS("color", "rgb(196, 48, 43)"); // テーマの youtube
+  await expect(link).toHaveCSS("cursor", "pointer");
+  // 2・3曲目(javascript: / YouTube 以外): リンクにせず、アイコンも波紋も出さない。名称の位置は1曲目とそろえる
+  for (const i of [1, 2]) {
+    const row = items.nth(i);
+    await expect(row).toHaveJSProperty("tagName", "DIV");
+    await expect(row).not.toHaveAttribute("href");
+    await expect(row.locator(".v-icon")).toHaveCount(0);
+    await row.click();
+    await expect(row.locator(".v-ripple__container")).toHaveCount(0);
+  }
+  await expect(page.locator(".random-five__list").getByRole("link")).toHaveCount(1);
+  const centers = await page
+    .locator(".random-five__jp")
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2));
+  expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
+});
+
 test("追加モーダル: リンクが YouTube のURLでなければ、送信せずに欄にエラーを出す", async ({ page }) => {
   const api = await mockApi(page, { loggedIn: true, hymns: makeHymns(1) });
   await page.goto("/hymns");

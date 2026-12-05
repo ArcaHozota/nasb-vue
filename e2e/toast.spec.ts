@@ -9,7 +9,7 @@ test("トースト: 背景はテーマの info、文字は白の Noto Serif JP �
   // 未実装の項目はトーストで知らせる(明朝体を使わないメインメニューでも同じ書体で出す)
   await page.getByRole("navigation").getByLabel("メニュー").getByText("聖書章節選択").click();
 
-  const content = page.locator(".app-toast .v-snackbar__content");
+  const content = page.locator(".app-toast .app-toast__text");
   await expect(content).toBeVisible();
   await expect(page.locator(".v-snackbar__wrapper.app-toast")).toHaveCSS(
     "background-color",
@@ -46,6 +46,10 @@ test("確認ダイアログの本文は Noto Serif JP。明朝体を使わない
   await expect(text).toHaveText("ログアウトしますか。");
   expect(await text.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Noto Serif JP");
   await expect(text).toHaveCSS("font-weight", "600");
+  // フッターの「戻る」「OK」は v-btn の既定の大きさで、太さだけ 600
+  for (const name of ["戻る", "OK"]) {
+    await expect(page.getByRole("alertdialog").getByRole("button", { name })).toHaveCSS("font-weight", "600");
+  }
   await expect
     .poll(() => page.evaluate(() => document.fonts.check('600 16px "Noto Serif JP"', "ログアウト")))
     .toBe(true);

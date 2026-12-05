@@ -486,7 +486,7 @@ const inputProps = computed(
   margin: 0 auto 8px;
   padding: 0;
   font-weight: 600;
-  color: #fffff0;
+  color: rgb(var(--v-theme-ivory));
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 /* 最後の項目(今の画面)を Vuetify は無効の濃さで薄くするので、その濃さ(テーマの変数)を100%にする */

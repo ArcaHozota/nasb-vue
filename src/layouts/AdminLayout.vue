@@ -230,7 +230,10 @@ const onSearch = () => {
         :aria-current="item.isActive ? 'page' : undefined"
         rounded="0"
         class="admin-nav__item"
-        :class="{ 'admin-nav__item--with-cross': item.isActive && !isRail }"
+        :class="{
+          'admin-nav__item--active': item.isActive,
+          'admin-nav__item--with-cross': item.isActive && !isRail,
+        }"
         @click="onNav(item)"
       >
         <!-- 項目名は自前の要素で出し、大きさ・太さを指定する -->
@@ -396,7 +399,7 @@ const onSearch = () => {
   min-height: 44px;
   /* 選択中の左の線(3px)と同じ幅を、選んでいない項目にも透明で取って文字の位置をそろえる */
   border-left: 3px solid transparent;
-  padding-inline-start: 13px !important;
+  padding-inline-start: 13px;
 }
 .admin-nav__title {
   font-size: 0.9rem;
@@ -416,11 +419,11 @@ const onSearch = () => {
   pointer-events: none;
 }
 /* 選択中は左端にアイボリーの線を表示し、info の背景で示す。 */
-.admin-nav__item.v-list-item--active {
+.admin-nav__item--active {
   border-left-color: rgb(var(--v-theme-ivory));
   background: rgb(var(--v-theme-info));
 }
-.admin-nav__item.v-list-item--active .admin-nav__title {
+.admin-nav__item--active .admin-nav__title {
   font-weight: 600;
 }
 /* 選択中に Vuetify が重ねる選択色は、その濃さ(テーマの変数)を0にして消す */

@@ -86,7 +86,7 @@ const onLogin = async () => {
             theme="dark"
             prepend-inner-icon="mdi-account-outline"
             base-color="rgba(255,255,255,0.75)"
-            color="#f3e3c3"
+            color="login-accent"
             :rules="requiredRule"
             hide-details="auto"
             class="login-card__input"
@@ -103,7 +103,7 @@ const onLogin = async () => {
             theme="dark"
             prepend-inner-icon="mdi-lock-outline"
             base-color="rgba(255,255,255,0.75)"
-            color="#f3e3c3"
+            color="login-accent"
             :rules="requiredRule"
             hide-details="auto"
             class="login-card__input"
@@ -243,6 +243,6 @@ const onLogin = async () => {
   font-weight: 800;
 }
 .login-card__error {
-  background: rgba(254, 242, 242, 0.95) !important;
+  background: rgba(254, 242, 242, 0.95);
 }
 </style>

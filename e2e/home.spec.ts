@@ -105,7 +105,6 @@ test("PCホーム: 左に一覧(1ページ10曲)、右に選んだ曲の詳細",
       overflow: scroll.scrollHeight - scroll.clientHeight,
     };
   });
-  console.log(JSON.stringify(size));
   expect(size).toMatchObject({ w: 1190, h: 740, row: 64 });
   expect(size.overflow).toBeLessThanOrEqual(0);
   await page.screenshot({

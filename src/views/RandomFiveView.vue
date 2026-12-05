@@ -68,6 +68,10 @@ const randomQuery = useQuery(
   }),
 );
 const records = computed(() => randomQuery.data.value ?? []);
+// 画面に出す行。YouTube のリンクは開いてよい形(http/https の YouTube)のときだけ持たせる(無ければ null)
+const items = computed(() =>
+  records.value.map((r) => ({ ...r, url: safeYoutubeUrl(r.link) })),
+);
 const loading = computed(
   () => request.value !== null && randomQuery.isFetching.value,
 );
@@ -201,7 +205,7 @@ const onCreatePlaylist = () =>
           </v-btn>
         </div>
 
-        <p class="mb-1 text-center text-body-small random-five__caption">
+        <p class="mb-1 text-center text-body-small text-medium-emphasis">
           ランダム選択した賛美歌情報一覧
         </p>
         <div class="header-mint mb-2 px-2 py-2 text-center font-weight-bold">
@@ -242,29 +246,38 @@ const onCreatePlaylist = () =>
             </template>
           </template>
         </v-empty-state>
+        <!-- リンクのある曲は押すと YouTube を新しいタブで開く行(<a>。波紋・ホバー・YouTube のアイコン)。
+             リンクが無い・開いてはいけない形の曲は、押せない普通の行(<div>)にする(賛美歌一覧と同じ) -->
         <div v-else class="random-five__list">
-          <a
-            v-for="(item, i) in records"
+          <component
+            :is="item.url ? 'a' : 'div'"
+            v-for="(item, i) in items"
             :key="item.id ?? item.nameJp"
-            v-ripple
-            :href="safeYoutubeUrl(item.link) ?? undefined"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="glass-item random-five__item"
+            v-ripple="!!item.url"
+            :href="item.url ?? undefined"
+            :target="item.url ? '_blank' : undefined"
+            :rel="item.url ? 'noopener noreferrer' : undefined"
+            :class="[
+              'glass-item random-five__item',
+              { 'random-five__item--link': !!item.url },
+            ]"
           >
-            <!-- 左右の幅を揃えて(番号 / YouTubeアイコン)、名称を中央に置く -->
-            <span class="random-five__no">{{ i + 1 }}</span>
+            <!-- 左右の欄の幅を 32px に揃えて(番号 / YouTubeアイコンの枠)、名称を中央に置く。
+                 アイコンは v-icon の size で 20px になるので、32px の自前の枠の中に置く -->
+            <span class="random-five__no text-disabled">{{ i + 1 }}</span>
             <span class="random-five__names">
               <span class="random-five__jp">{{ item.nameJp }}</span>
               <span class="random-five__kr">{{ item.nameKr }}</span>
             </span>
-            <v-icon
-              icon="mdi-youtube"
-              size="20"
-              class="random-five__yt"
-              aria-hidden="true"
-            />
-          </a>
+            <span class="random-five__yt" aria-hidden="true">
+              <v-icon
+                v-if="item.url"
+                icon="mdi-youtube"
+                size="20"
+                color="youtube"
+              />
+            </span>
+          </component>
         </div>
       </div>
     </div>
@@ -298,15 +311,12 @@ const onCreatePlaylist = () =>
   grid-column-start: 3;
   justify-self: end;
 }
-.random-five__caption {
-  color: rgba(0, 0, 0, 0.6);
-}
 .random-five__list {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-/* 押すと Vuetify の波紋(v-ripple)、ホバーで薄い影(Vuetify の list-item / card と同じ重ね方)。
+/* リンクのある行は、押すと Vuetify の波紋(v-ripple)、ホバーで薄い影(Vuetify の list-item / card と同じ重ね方)。
    波紋と影が行の外へはみ出さないよう relative + overflow:hidden */
 .random-five__item {
   position: relative;
@@ -319,7 +329,7 @@ const onCreatePlaylist = () =>
   color: inherit;
   text-decoration: none;
 }
-.random-five__item:not(.random-five__item--skeleton)::after {
+.random-five__item--link::after {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -328,10 +338,10 @@ const onCreatePlaylist = () =>
   opacity: 0;
   transition: opacity 0.2s;
 }
-.random-five__item:not(.random-five__item--skeleton):hover::after {
+.random-five__item--link:hover::after {
   opacity: 0.04;
 }
-.random-five__item:not(.random-five__item--skeleton):focus-visible::after {
+.random-five__item--link:focus-visible::after {
   opacity: 0.12;
 }
 .random-five__item--skeleton {
@@ -344,7 +354,6 @@ const onCreatePlaylist = () =>
   text-align: center;
   font-size: 0.875rem;
   font-weight: 600;
-  color: rgba(0, 0, 0, 0.4);
 }
 .random-five__names {
   display: flex;
@@ -357,16 +366,17 @@ const onCreatePlaylist = () =>
 .random-five__jp {
   font-size: 1rem;
   font-weight: 600;
-  color: #006b3c;
+  color: rgb(var(--v-theme-hymn-name));
 }
 .random-five__kr {
   font-size: 0.875rem;
-  color: #374151;
+  color: rgb(var(--v-theme-admin-ink));
 }
 .random-five__yt {
+  display: flex;
+  justify-content: center;
   width: 32px;
   flex-shrink: 0;
-  color: #c4302b;
   opacity: 0.7;
   transition: opacity 0.15s;
 }

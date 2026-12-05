@@ -21,7 +21,7 @@ import { fetchScoreKeysOrToast, invalidateScoreKeys } from "@/lib/scoreKeys";
 import { downloadScoreOrToast } from "@/lib/download";
 import { hymnNameSizeClass } from "@/lib/text";
 import { safeYoutubeUrl } from "@/lib/youtubeLink";
-import { matchOf } from "@/lib/match";
+import { hymnNo, matchOf } from "@/lib/match";
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/mainmenu-bg5.webp?no-inline";
 import HymnScoreModal from "@/components/HymnScoreModal.vue";
@@ -67,6 +67,10 @@ const {
 );
 
 const records = computed(() => data.value?.records ?? []);
+// 表の行。YouTube のリンクは開いてよい形(http/https の YouTube)のときだけ持たせる(無ければ null)
+const rows = computed(() =>
+  records.value.map((r) => ({ ...r, url: safeYoutubeUrl(r.link) })),
+);
 const totalRecords = computed(() => data.value?.totalRecords ?? 0);
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(totalRecords.value / pageSize.value)),
@@ -121,12 +125,8 @@ const headers = computed(() => [
     sortable: false,
   },
 ]);
-const rowNumber = (i: number) =>
-  String((page.value - 1) * pageSize.value + i + 1).padStart(2, "0");
-
 // 行クリック: 曲のYouTubeリンクを新しいタブで開く(開いてよい形のリンクのときだけ)
-const openYoutube = (row: HymnSummary) => {
-  const url = safeYoutubeUrl(row.link);
+const openYoutube = (url: string | null) => {
   if (url) window.open(url, "_blank", "noopener,noreferrer");
 };
 
@@ -313,7 +313,7 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
             v-model:page="page"
             :items-per-page="pageSize"
             :headers="headers"
-            :items="records"
+            :items="rows"
             :items-length="totalRecords"
             :loading="isFetching"
             :header-props="{ class: 'hymn-list__th' }"
@@ -345,22 +345,15 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
             <template #item="{ item: row, index: i }">
               <!-- 行をクリック(またはEnter)すると YouTube を新しいタブで開く。押すと Vuetify の波紋(v-ripple)が出る -->
               <tr
-                v-ripple="!!safeYoutubeUrl(row.link)"
-                :tabindex="safeYoutubeUrl(row.link) ? 0 : undefined"
-                :aria-label="
-                  safeYoutubeUrl(row.link)
-                    ? `${row.nameJp}をYouTubeで開く`
-                    : undefined
-                "
+                v-ripple="!!row.url"
+                :tabindex="row.url ? 0 : undefined"
+                :aria-label="row.url ? `${row.nameJp}をYouTubeで開く` : undefined"
                 :class="[
                   'hymn-list__row noto-serif',
-                  {
-                    'is-link': !!safeYoutubeUrl(row.link),
-                    'is-stale': isFetching || isError,
-                  },
+                  { 'is-link': !!row.url, 'is-stale': isFetching || isError },
                 ]"
-                @click="openYoutube(row)"
-                @keydown.enter.self="openYoutube(row)"
+                @click="openYoutube(row.url)"
+                @keydown.enter.self="openYoutube(row.url)"
               >
                 <td class="text-center">
                   <!-- 検索中は一致度(ホームと同じ定義・色。src/lib/match.ts) -->
@@ -374,7 +367,9 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
                   >
                     {{ matchOf(row.lineNumber).label }}
                   </v-chip>
-                  <span v-else class="hymn-list__no">{{ rowNumber(i) }}</span>
+                  <span v-else class="hymn-list__no">{{
+                    hymnNo(page, pageSize, i)
+                  }}</span>
                 </td>
                 <!-- 長い名称は文字サイズを縮小。2行まで折り返し、それ以上は「…」で省略(省略時のみホバーで全文) -->
                 <td class="hymn-list__name text-center">
@@ -504,7 +499,7 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
 }
 .hymn-list__table-wrap {
   overflow: hidden;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgb(var(--v-theme-admin-border));
   border-radius: 6px;
 }
 /* v-ripple の波紋を行の中に収める。行は #item で自前に描くので、ホバーの薄い色もここで付ける(テーマの値を使う) */
@@ -518,7 +513,7 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
 /* 見出し(header-props で付けた自前のクラス): surface の背景に、濃い灰色の太字 */
 .hymn-list__table :deep(.hymn-list__th) {
   background: rgb(var(--v-theme-surface));
-  color: #4b5563;
+  color: rgb(var(--v-theme-admin-text));
   font-weight: 700;
 }
 .hymn-list__row.is-link {
@@ -533,7 +528,7 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
 }
 .hymn-list__no {
   font-weight: 700;
-  color: #6b7280;
+  color: rgb(var(--v-theme-admin-muted));
   font-variant-numeric: tabular-nums;
 }
 /* 名称列: 2行まで折り返す。日本語は禁則処理、韓国語は単語(空白)単位、空白の無い長い英数字だけ強制改行 */

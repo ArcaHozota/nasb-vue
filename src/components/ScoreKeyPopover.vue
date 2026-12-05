@@ -120,6 +120,6 @@ const onSelect = (chord: string) => {
 .score-key-popover {
   min-width: 80px;
   padding: 6px;
-  color: #374151;
+  color: rgb(var(--v-theme-admin-ink));
 }
 </style>

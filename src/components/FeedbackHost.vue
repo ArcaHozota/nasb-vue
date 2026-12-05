@@ -79,7 +79,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown, true));
     color="info"
     rounded="sm"
     content-class="app-toast"
-  />
+  >
+    <!-- 文言は自前の要素で出す: 白(info の上の文字色)の Noto Serif JP 太字、中央揃え -->
+    <template #text="{ item }">
+      <span
+        class="app-toast__text d-block text-center noto-serif font-weight-bold"
+        >{{ item.text }}</span
+      >
+    </template>
+  </v-snackbar-queue>
 
   <!-- 確認ダイアログ(旧 AlertDialog 相当)。
        外側クリックでは閉じない(persistent)。Esc は onKeydown で受け取る -->
@@ -132,14 +140,20 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown, true));
       <v-divider />
       <v-card-actions class="feedback-dialog-actions">
         <v-spacer />
+        <!-- ボタン: 文字の大きさは v-btn の既定のまま、太さだけ 600(font-weight-semibold) -->
         <v-btn
           variant="text"
-          class="text-medium-emphasis"
+          class="text-medium-emphasis font-weight-semibold"
           @click="feedback.cancel()"
         >
           {{ dialog.cancelLabel }}
         </v-btn>
-        <v-btn :color="color" variant="flat" @click="feedback.answer(true)">
+        <v-btn
+          :color="color"
+          variant="flat"
+          class="font-weight-semibold"
+          @click="feedback.answer(true)"
+        >
           {{ dialog.confirmLabel }}
         </v-btn>
       </v-card-actions>
@@ -181,22 +195,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown, true));
   gap: 8px;
   padding: 12px 16px;
 }
-/* ボタン: 文字の大きさは v-btn の既定のまま、太さだけ 600 */
-.feedback-dialog-actions .v-btn {
-  font-weight: 600;
-}
 .feedback-dialog-bar {
   height: 3px;
   border-radius: 9999px;
-}
-</style>
-
-<style>
-/* トースト: 白の Noto Serif JP 太字、文字は中央揃え */
-.app-toast .v-snackbar__content {
-  color: #fff;
-  font-family: "Noto Serif JP", serif;
-  font-weight: 700;
-  text-align: center;
 }
 </style>

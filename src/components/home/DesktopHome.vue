@@ -10,6 +10,7 @@ import HymnDetail from "@/components/home/HymnDetail.vue";
 import JerusalemCross from "@/components/JerusalemCross.vue";
 import HymnListRow from "@/components/home/HymnListRow.vue";
 import { hymnNo } from "@/lib/match";
+import { useHomeListSummary } from "@/composables/useHomeListSummary";
 
 const props = defineProps<{
   records: HymnSummary[];
@@ -70,17 +71,7 @@ const onListKeyDown = (e: KeyboardEvent) => {
   rows?.[next]?.focus();
 };
 
-const searching = computed(() => props.terms.length > 0);
-const firstLoad = computed(
-  () => props.isFetching && props.records.length === 0,
-);
-const caption = computed(() => {
-  if (!props.submittedKeyword.trim()) return `${props.totalRecords}件`;
-  if (props.hitCount === 0) return `${props.totalRecords}件`;
-  if (props.hitCount !== undefined)
-    return `${props.hitCount}件(全${props.totalRecords}件) ・ 一致度の高い順`;
-  return `${props.totalRecords}件 ・ 一致度の高い順`;
-});
+const { searching, firstLoad, caption } = useHomeListSummary(props);
 </script>
 
 <template>
@@ -90,6 +81,7 @@ const caption = computed(() => {
       <v-btn
         variant="text"
         rounded="lg"
+        height="auto"
         class="desktop-home__brand"
         aria-label="ホーム(検索をリセット)"
         @click="emit('reload')"
@@ -292,8 +284,7 @@ const caption = computed(() => {
   background: rgb(var(--v-theme-home-header));
 }
 .desktop-home__brand {
-  height: auto !important;
-  padding: 6px 10px !important;
+  padding: 6px 10px;
   color: rgb(var(--v-theme-primary));
   letter-spacing: normal;
 }
@@ -317,10 +308,8 @@ const caption = computed(() => {
 }
 .desktop-home__login {
   margin-left: auto;
-  padding: 0 20px !important;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: rgb(var(--v-theme-home-text)) !important;
 }
 
 /* ===== 左右のカード ===== */

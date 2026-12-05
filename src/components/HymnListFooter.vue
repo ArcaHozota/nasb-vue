@@ -86,7 +86,7 @@ const rangeText = computed(() => {
   gap: 8px;
   padding: 4px 8px 4px 16px;
   background: rgb(var(--v-theme-surface));
-  color: #4b5563;
+  color: rgb(var(--v-theme-admin-text));
   font-weight: 600;
 }
 .hymn-list__size-btn {

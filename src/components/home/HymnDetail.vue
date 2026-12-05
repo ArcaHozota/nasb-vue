@@ -78,7 +78,7 @@ const termsLabel = computed(() => props.terms.join("・"));
 <template>
   <v-card
     flat
-    rounded="xl"
+    :rounded="compact ? 0 : 'xl'"
     tag="article"
     :class="['hymn-detail', { 'hymn-detail--compact': compact }]"
     :aria-label="`${hymn.nameJp}の詳細`"
@@ -140,7 +140,10 @@ const termsLabel = computed(() => props.terms.join("・"));
           :color="keyColor(k.chord)"
           :base-color="keyColor(k.chord)"
           :variant="k.chord === chord ? 'flat' : 'outlined'"
-          class="hymn-detail__key"
+          :class="[
+            'hymn-detail__key',
+            { 'hymn-detail__key--picked': k.chord === chord },
+          ]"
         >
           {{ keyLabel(k.chord) }}{{ k.isOriginal ? "＊" : "" }}
         </v-chip>
@@ -273,7 +276,7 @@ const termsLabel = computed(() => props.terms.join("・"));
 }
 /* Vuetify の outlined は枠線 1px が外側に付き、flat には枠線が無いので、選んだ調だけ上下左右 1px 小さく見える。
    選んだ調にも透明な枠線 1px を付けて、同じ大きさにそろえる(背景は枠線の下まで塗られる) */
-.hymn-detail__key.v-chip--variant-flat {
+.hymn-detail__key--picked {
   border: 1px solid transparent;
 }
 .hymn-detail__staff {
@@ -316,7 +319,6 @@ const termsLabel = computed(() => props.terms.join("・"));
 .hymn-detail--compact {
   padding: 4px 16px 0;
   border: 0;
-  border-radius: 0 !important;
 }
 .hymn-detail--compact .hymn-detail__head {
   flex-direction: column;

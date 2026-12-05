@@ -10,6 +10,7 @@ import JerusalemCross from "@/components/JerusalemCross.vue";
 import HymnDetail from "@/components/home/HymnDetail.vue";
 import HymnListRow from "@/components/home/HymnListRow.vue";
 import { hymnNo } from "@/lib/match";
+import { useHomeListSummary } from "@/composables/useHomeListSummary";
 
 const props = defineProps<{
   /** 読み込み済みの曲(先頭から) */
@@ -34,17 +35,7 @@ const emit = defineEmits<{ search: []; reload: [] }>();
 // 詳細シートを開く前に、この件数まで近づいたら次の曲を先に読み足しておく
 const PREFETCH_REMAINING = 3;
 
-const searching = computed(() => props.terms.length > 0);
-const firstLoad = computed(
-  () => props.isFetching && props.records.length === 0,
-);
-const caption = computed(() => {
-  if (!props.submittedKeyword.trim()) return `${props.totalRecords}件`;
-  if (props.hitCount === 0) return `${props.totalRecords}件`;
-  if (props.hitCount !== undefined)
-    return `${props.hitCount}件(全${props.totalRecords}件) ・ 一致度の高い順`;
-  return `${props.totalRecords}件 ・ 一致度の高い順`;
-});
+const { searching, firstLoad, caption } = useHomeListSummary(props);
 
 // ===== 一覧: 下までフリックしたら読み足す =====
 type LoadStatus = "ok" | "empty" | "error";
@@ -105,6 +96,7 @@ const onSearch = () => {
       <v-btn
         variant="text"
         rounded="lg"
+        height="auto"
         class="mobile-home__brand"
         aria-label="ホーム(検索をリセット)"
         @click="emit('reload')"
@@ -190,11 +182,12 @@ const onSearch = () => {
           @load="onLoad"
         >
           <v-list bg-color="transparent" class="py-0">
+            <!-- 番号は、読み足した全曲を1ページとして数える(1, 2, 3, …) -->
             <HymnListRow
               v-for="(r, i) in records"
               :key="r.id"
               :hymn="r"
-              :no="hymnNo(1, 0, i)"
+              :no="hymnNo(1, records.length, i)"
               :searching="searching"
               :active="sheetOpen && i === sheetIndex"
               @click="open(i)"
@@ -276,8 +269,7 @@ const onSearch = () => {
   background: rgb(var(--v-theme-home-header));
 }
 .mobile-home__brand {
-  height: auto !important;
-  padding: 6px 8px !important;
+  padding: 6px 8px;
   color: rgb(var(--v-theme-primary));
   letter-spacing: normal;
 }
