@@ -18,7 +18,7 @@ const texts = [
   "YouTube連携の再認証が必要です。今は個人情報画面へ移動していいですか。",
 ];
 
-test("確認ダイアログは幅363px・高さ225pxで固定し、アイコンは36px。どの文言も本文の欄に収まり、文字の大きさだけが変わる", async ({
+test("確認ダイアログは幅363px・高さ225pxで固定し、アイコンの円は直径33px。どの文言も本文の欄に収まり、文字の大きさだけが変わる", async ({
   page,
 }) => {
   await mockApi(page, { loggedIn: true });
@@ -38,8 +38,13 @@ test("確認ダイアログは幅363px・高さ225pxで固定し、アイコン�
       const b = (await card.boundingBox())!;
       return [Math.round(b.width), Math.round(b.height)];
     }).toEqual([363, 225]);
+    // MDI のアイコンは24の枠の中に直径20の円を描く。枠 39.6px で円の直径が33px
     const icon = (await dialog.locator(".feedback-dialog-icon").boundingBox())!;
-    expect([Math.round(icon.width), Math.round(icon.height)]).toEqual([36, 36]);
+    expect(icon.width).toBeCloseTo(39.6, 1);
+    expect(icon.height).toBeCloseTo(39.6, 1);
+    expect((icon.width * 20) / 24).toBeCloseTo(33, 1);
+    // タイトルはどの確認ダイアログでも info の色
+    await expect(dialog.locator("#feedback-dialog-title")).toHaveCSS("color", "rgb(53, 53, 66)");
     const overflow = await dialog
       .locator(".feedback-dialog-main")
       .evaluate((el) => el.scrollHeight - el.clientHeight);

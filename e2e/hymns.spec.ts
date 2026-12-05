@@ -77,11 +77,14 @@ test.describe("賛美歌一覧", () => {
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText("賛美歌11");
     await expect(dialog.locator(".v-card")).toHaveCSS("background-color", "rgb(249, 250, 251)");
-    // 警告は「!」のアイコン(タイトルと同じ臙脂)。アイコンと本文の欄はダイアログの幅の62%
+    // 警告は「!」のアイコン(線と同じ臙脂)、タイトルは info の色。アイコンと本文の欄はダイアログの幅の62%
     const body = dialog.locator(".feedback-dialog-body");
     const icon = body.locator(".v-icon");
     await expect(icon).toHaveAttribute("data-icon", "mdi-alert-circle-outline");
     await expect(icon).toHaveCSS("color", "rgb(128, 0, 32)");
+    await expect(dialog.locator(".feedback-dialog-bar")).toHaveCSS("background-color", "rgb(128, 0, 32)");
+    await expect(dialog.locator("#feedback-dialog-title")).toHaveText("警告");
+    await expect(dialog.locator("#feedback-dialog-title")).toHaveCSS("color", "rgb(53, 53, 66)");
     const ratio = await body.evaluate(
       (el) => el.getBoundingClientRect().width / el.closest(".v-card")!.getBoundingClientRect().width,
     );

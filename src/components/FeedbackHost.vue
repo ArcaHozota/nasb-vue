@@ -13,7 +13,11 @@ import { useFeedbackStore, type ConfirmOptions } from "@/stores/feedback";
 declare global {
   interface Window {
     __nasbFeedbackTest?: {
-      confirm: (text: string, title?: string, options?: ConfirmOptions) => Promise<boolean>;
+      confirm: (
+        text: string,
+        title?: string,
+        options?: ConfirmOptions,
+      ) => Promise<boolean>;
     };
   }
 }
@@ -38,7 +42,7 @@ watch(
   { immediate: true },
 );
 
-// 色はテーマ色の名前そのまま(primary / success / secondary)。アイコンもタイトル・線と同じ色にする
+// 線とアイコンの色はテーマ色の名前そのまま(primary / success / secondary)。タイトルはどれも info
 const color = computed(() => dialog.value.variant);
 // アイコン: 警告(primary)は「!」、お知らせ(success)・通知(secondary)は「?」
 const icon = computed(() =>
@@ -47,7 +51,7 @@ const icon = computed(() =>
     : "mdi-help-circle-outline",
 );
 // 本文の文字の大きさは、文の長さで決める(本文の欄はダイアログの幅の62%と狭いので、長い文ほど小さくする)
-// ダイアログの大きさ(363×225px)とアイコン(36px)は固定し、変わるのは本文の文字の大きさだけ。
+// ダイアログの大きさ(363×225px)とアイコン(円の直径33px)は固定し、変わるのは本文の文字の大きさだけ。
 // 本文の欄(幅はダイアログの62%、高さは見出しとフッターを除いた残り)に収まる大きさを、文字数で選ぶ
 const textSize = computed(() => {
   const n = [...dialog.value.text].length;
@@ -101,14 +105,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown, true));
   >
     <!-- タイトル・ボタンは全体の書体(Noto Sans JP)のまま。本文だけ Noto Serif JP(.feedback-dialog-text) -->
     <!-- 大きさは幅363px・高さ225pxで固定(本文の長さで変わらない) -->
-    <v-card color="surface" rounded="lg" height="225" class="d-flex flex-column">
+    <v-card
+      color="surface"
+      rounded="lg"
+      height="225"
+      class="d-flex flex-column"
+    >
       <div class="pt-3">
         <div
           id="feedback-dialog-title"
-          :class="[
-            'text-center text-title-medium font-weight-bold',
-            `text-${color}`,
-          ]"
+          class="text-center text-title-medium font-weight-bold text-info"
         >
           {{ dialog.title }}
         </div>
@@ -119,11 +125,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown, true));
       <v-card-text class="px-0 py-3 feedback-dialog-main">
         <!-- アイコンと本文: 合わせてダイアログの幅の62%、中央に置く -->
         <div class="feedback-dialog-body">
+          <!-- 円の直径を33pxにする。MDI のアイコンは24の枠の中に直径20の円を描くので、枠は 33 × 24 / 20 = 39.6px -->
           <v-icon
             :icon="icon"
             :data-icon="icon"
             :color="color"
-            size="36"
+            size="39.6"
             class="feedback-dialog-icon"
             aria-hidden="true"
           />
@@ -174,7 +181,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown, true));
 .feedback-dialog-body {
   display: flex;
   align-items: center;
-  gap: 12px;
+  /* アイコンの枠(39.6px)の左右には円の外の余白が約3.3pxずつあるので、間は8px(円の縁から本文まで約11px)。
+     本文の幅は 363 × 62% − 39.6 − 8 ≒ 177px */
+  gap: 8px;
   width: 62%;
   margin: 0 auto;
 }
