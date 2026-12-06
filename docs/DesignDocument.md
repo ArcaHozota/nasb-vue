@@ -75,7 +75,7 @@
 | `/error`             | エラー                 | 認証・PC幅。エラー表示                                         |
 | その他               | 404                    | 存在しないパスを表示                                           |
 
-ホームはPCでは一覧と選択曲の詳細を左右に表示し、一覧は1ページ10曲とする。モバイルでは一覧を下までスクロールすると10曲ずつ追加読み込みし、選択した曲の詳細を画面下から出るシートで表示する。シートは左右のスワイプで前後の曲へ移り、取っ手を下へスワイプ・背景を押す・閉じるボタンで閉じる。詳細では登録済みの調から1つを選ぶと五線譜の調号が変わり、五線譜を押すとその調の楽譜をダウンロードする。モバイルのホームにはログインボタンを置かない。管理画面は共通レイアウト、サイドバー、ヘッダーを使用する。
+ホームはPCでは一覧と選択曲の詳細を左右に表示し、一覧は1ページ10曲とする。ページを送ると、新しいページの行が届いてから、一覧と詳細を入れ替える短い動き（行と詳細のフェード、一覧を横切る影。OS の「動きを減らす」では出さない）を付け、詳細は新しいページの先頭の曲にする。届くまでは前のページの行・番号・詳細を残す。モバイルでは一覧を下までスクロールすると10曲ずつ追加読み込みし、選択した曲の詳細を画面下から出るシートで表示する。シートは左右のスワイプで前後の曲へ移り、取っ手を下へスワイプ・背景を押す・閉じるボタンで閉じる。詳細では登録済みの調から1つを選ぶと五線譜の調号が変わり、五線譜を押すとその調の楽譜をダウンロードする。モバイルのホームにはログインボタンを置かない。管理画面は共通レイアウト、サイドバー、ヘッダーを使用する。
 
 ### 3.3 データの概念
 
@@ -93,18 +93,18 @@
 
 ### 4.1 構成要素
 
-| 領域                       | 責務                                                                                                                                                                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main.ts`              | アプリを作り、`src/plugins/index.ts` の `registerPlugins` でプラグインをまとめて登録する（create-vuetify のひな形と同じ形）                                                                                                         |
-| `src/views`・`src/layouts` | 画面、画面単位の状態、管理画面の共通レイアウト                                                                                                                                                                                      |
-| `src/components`           | フォーム、楽譜、ホーム詳細、通知等の再利用部品                                                                                                                                                                                      |
-| `src/router`               | ルート定義、画面幅・未保存・認証のガード                                                                                                                                                                                            |
-| `src/api`                  | Axios 共通設定、賛美歌APIとデータ型                                                                                                                                                                                                 |
-| `src/stores`               | 認証（auth）、CSRF（csrf）、通知・確認（feedback）、未保存状態（unsavedGuard）、作成中のプレイリスト（playlistJob）を Pinia で管理                                                                                                  |
-| `src/composables`          | 画面幅判定（useIsMobile）、遅延反映（useDebouncedValue）、未保存確認（useUnsavedChanges）、重複確認（useDuplicateCheck）、セッション確認（useSessionCheck）、プレイリスト作成（usePlaylistCreation）、ホームの一覧の件数表示（useHomeListSummary）                                |
-| `src/lib`                  | 検索、歌詞、楽譜、調号、赤字編集、ダウンロード等の処理。nasb-next から移植し、テストを付ける                                                                                                                                        |
-| `src/plugins`              | Pinia、ルーター、Vuetify、Vue Query、フォント等の登録                                                                                                                                                                               |
-| `src/styles`               | 要素の既定の余白のリセット・書体のクラス・ロゴの効果（`main.css`）、画面固有のクラス（`app.css`。nasb-next の globals.css から移したガラスカード・赤字エディタ等）、Vuetify の Sass 変数（`settings.scss`。本文・見出しのフォント） |
+| 領域                       | 責務                                                                                                                                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.ts`              | アプリを作り、`src/plugins/index.ts` の `registerPlugins` でプラグインをまとめて登録する（create-vuetify のひな形と同じ形）                                                                                                                        |
+| `src/views`・`src/layouts` | 画面、画面単位の状態、管理画面の共通レイアウト                                                                                                                                                                                                     |
+| `src/components`           | フォーム、楽譜、ホーム詳細、通知等の再利用部品                                                                                                                                                                                                     |
+| `src/router`               | ルート定義、画面幅・未保存・認証のガード                                                                                                                                                                                                           |
+| `src/api`                  | Axios 共通設定、賛美歌APIとデータ型                                                                                                                                                                                                                |
+| `src/stores`               | 認証（auth）、CSRF（csrf）、通知・確認（feedback）、未保存状態（unsavedGuard）、作成中のプレイリスト（playlistJob）を Pinia で管理                                                                                                                 |
+| `src/composables`          | 画面幅判定（useIsMobile）、遅延反映（useDebouncedValue）、未保存確認（useUnsavedChanges）、重複確認（useDuplicateCheck）、セッション確認（useSessionCheck）、プレイリスト作成（usePlaylistCreation）、ホームの一覧の件数表示（useHomeListSummary） |
+| `src/lib`                  | 検索、歌詞、楽譜、調号、赤字編集、ダウンロード等の処理。nasb-next から移植し、テストを付ける                                                                                                                                                       |
+| `src/plugins`              | Pinia、ルーター、Vuetify、Vue Query、フォント等の登録                                                                                                                                                                                              |
+| `src/styles`               | 要素の既定の余白のリセット・書体のクラス・ロゴの効果（`main.css`）、画面固有のクラス（`app.css`。nasb-next の globals.css から移したガラスカード・赤字エディタ等）、Vuetify の Sass 変数（`settings.scss`。本文・見出しのフォント）                |
 
 `src/plugins` の各ファイルは次のとおり。
 
@@ -224,7 +224,7 @@ Docker のビルドステージでは `oven/bun` から `package.json` と同じ
 | `bun run e2e`                   | Playwright による画面操作テスト                                                                                         |
 | `docker build .`                | ビルド済みファイルを nginx で配信するイメージの作成。本番のアプリサーバーは arm64 のため、本番用は `linux/arm64` で作る |
 
-テストには、認証ガード、画面幅ガード、CSRF再送、セッション失効、検索、調の並び、未保存確認、プレイリスト、ログイン、ホーム（PC・モバイル）、サイドバー、賛美歌操作等のケースがある。E2E の初回実行前や Playwright の更新後は、`bunx playwright install chromium` でブラウザを導入する。CI では `bun run build` の後に `bun run e2e` を実行する。確認ダイアログの大きさの E2E は、全文言のダイアログを出すために、自動操作のブラウザ（`navigator.webdriver` が true）でだけ置かれるテスト用の入口 `window.__nasbFeedbackTest`（確認ダイアログを出すだけ）を使う。E2E は API をモックするため、実バックエンドや Google・YouTube との接続を保証しない。実環境の結合試験、性能・セキュリティ試験、受入基準や実施結果は別途確認する。
+テストには、認証ガード、画面幅ガード、CSRF再送、セッション失効、検索、調の並び、未保存確認、プレイリスト、ログイン、ホーム（PC・モバイル、PCのページ送りの動き）、サイドバー、賛美歌操作等のケースがある。E2E の初回実行前や Playwright の更新後は、`bunx playwright install chromium` でブラウザを導入する。CI では `bun run build` の後に `bun run e2e` を実行する。確認ダイアログの大きさの E2E は、全文言のダイアログを出すために、自動操作のブラウザ（`navigator.webdriver` が true）でだけ置かれるテスト用の入口 `window.__nasbFeedbackTest`（確認ダイアログを出すだけ）を使う。E2E は API をモックするため、実バックエンドや Google・YouTube との接続を保証しない。実環境の結合試験、性能・セキュリティ試験、受入基準や実施結果は別途確認する。
 
 ## 6. インフラ構成
 
@@ -249,10 +249,10 @@ AWS の東京リージョンに構築している。構成と役割は関係者�
 
 ### 6.2 コンテナと設定の管理
 
-- **入口 nginx コンテナ**: CloudFront からの要求を受け、`/api` をバックエンド（8277）へ、それ以外をフロントエンド（3000）へ振り分ける。設定（振り分け、アップロード上限 `client_max_body_size` 等）と docker compose の定義は、別の非公開リポジトリで管理する。楽譜のアップロード上限30 MiBを通すため、`client_max_body_size` は30m以上とする必要がある。
+- **入口 nginx コンテナ**: CloudFront からの要求を受け、`/api` をバックエンド（8277）へ、それ以外をフロントエンド（3000）へ振り分ける。設定（振り分け、アップロード上限 `client_max_body_size` 等）と docker compose の定義は、別の非公開リポジトリで管理する。楽譜のアップロード上限30 MiBを通すため、`client_max_body_size` は30m以上とする必要がある。すべての応答にセキュリティ用のヘッダ（`Strict-Transport-Security`・`X-Content-Type-Options`・`X-Frame-Options`・`Referrer-Policy`・`Content-Security-Policy`）を付ける。CSP は、スクリプト・通信・フォント・画像をこのサイトのものだけに限る（スタイルは Vuetify がテーマを `<style>` で差し込むため `'unsafe-inline'` を許す。画像とフォントは `data:` も許す）。画面が外部のもの（YouTube の埋め込み、外部のフォント・解析など）を読み込むようにするときは、入口 nginx の CSP にも足す必要がある。
 - **フロントエンド コンテナ**: 本リポジトリ（nasb-vue）の `Dockerfile` で作るイメージ。ビルドした静的ファイルを nginx で配信する。背景・メニュー画像は `src/assets` から import し、Vite が内容ハッシュ付きのファイル名で出力する。画像を差し替えると参照URLも変わるため、`/assets/` の1年間・`immutable` のキャッシュを利用できる。`index.html` は `Cache-Control: no-cache` で毎回サーバーに確認させ、デプロイ後すぐに新しい参照先を使わせる（CloudFront のキャッシュ設定がこの指定に従うかは本番の設定で確認する）。長期キャッシュ対象の画像を固定名のまま `public/assets` へ置かない。
 - **バックエンド コンテナ**: バックエンドのリポジトリで arm64 用に作るイメージ。DB 接続、Cookie の Secure 指定、CORS の許可オリジン、YouTube の OAuth 設定、タイムゾーン等を環境変数で受け取る。
-- **秘密情報**: DB のパスワード（`DB_PASSWORD`）と YouTube の client secret（`YT_CLIENT_SECRET`）は、SSM パラメータストアの SecureString（`/nasb1995/prod/` の下。AWS 管理の鍵 `aws/ssm` で暗号化）に置き、ファイルには書かない。アプリサーバーの IAM ロールには、この2つを読む権限（`ssm:GetParameters`）だけを付ける。アプリサーバーでは compose を `docker compose` ではなく `nasb-compose`（`/usr/local/bin/nasb-compose`）で操作する。`nasb-compose` は実行のたびにパラメータストアから2つを読んで環境変数に入れ、`docker compose` に渡す。compose の定義は `${DB_PASSWORD:?…}` の形で、秘密を読めないまま実行すると起動せずに止まる。秘密でない設定（DB の接続先、YouTube の client ID、CORS 等）は `.env` に置く。`.env` はサーバーごとの設定のためアプリサーバーにだけ置き、compose の定義のリポジトリでは管理しない（`.gitignore` に入れ、値の入っていない見本 `.env.example` を置く）。以前は `.env` もリポジトリで管理していたため、`git pull` でサーバー上の設定（DB の接続先）が古い値に戻ったことがある（2026年11月21日）。アプリ用の DB ユーザーには、パスワードの期限なしのプロファイル（`app_service`、`PASSWORD_LIFE_TIME UNLIMITED`）を付けている（期限切れでアプリが突然つながらなくなるのを防ぐため）。パスワードは人が計画して取り替える。手順は、バックエンドのリポジトリ（nasb1995v4）の `docs/SecretsParameterStoreRunbook.md` にある。
+- **秘密情報**: DB のパスワード（`DB_PASSWORD`）、YouTube の client secret（`YT_CLIENT_SECRET`）、YouTube のトークンを DB に暗号化して置くための鍵（`YT_TOKEN_KEY`。手順書の 11 で足す）は、SSM パラメータストアの SecureString（`/nasb1995/prod/` の下。AWS 管理の鍵 `aws/ssm` で暗号化）に置き、ファイルには書かない。アプリサーバーの IAM ロールには、`/nasb1995/prod/` の下を読む権限（`ssm:GetParameters`）だけを付ける。アプリサーバーでは compose を `docker compose` ではなく `nasb-compose`（`/usr/local/bin/nasb-compose`）で操作する。`nasb-compose` は実行のたびにパラメータストアから3つを読んで環境変数に入れ、`docker compose` に渡す。compose の定義は `${DB_PASSWORD:?…}` の形で、秘密を読めないまま実行すると起動せずに止まる。秘密でない設定（DB の接続先、YouTube の client ID、CORS 等）は `.env` に置く。`.env` はサーバーごとの設定のためアプリサーバーにだけ置き、compose の定義のリポジトリでは管理しない（`.gitignore` に入れ、値の入っていない見本 `.env.example` を置く）。以前は `.env` もリポジトリで管理していたため、`git pull` でサーバー上の設定（DB の接続先）が古い値に戻ったことがある（2026年11月21日）。アプリ用の DB ユーザーには、パスワードの期限なしのプロファイル（`app_service`、`PASSWORD_LIFE_TIME UNLIMITED`）を付けている（期限切れでアプリが突然つながらなくなるのを防ぐため）。パスワードは人が計画して取り替える。手順は、バックエンドのリポジトリ（nasb1995v4）の `docs/SecretsParameterStoreRunbook.md` にある。
 
 ### 6.3 ネットワークとセキュリティ
 

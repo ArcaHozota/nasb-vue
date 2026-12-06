@@ -17,7 +17,7 @@ defineProps<{
 
 <template>
   <v-list-item
-    data-hymn-row
+    :data-hymn-row="hymn.id"
     :active="active"
     :aria-current="active ? 'true' : undefined"
     min-height="0"
@@ -43,9 +43,8 @@ defineProps<{
     <template v-if="searching" #append>
       <span
         :class="['hymn-row__match', `text-${matchOf(hymn.lineNumber).color}`]"
-        >{{
-        matchOf(hymn.lineNumber).label
-      }}</span>
+        >{{ matchOf(hymn.lineNumber).label }}</span
+      >
     </template>
   </v-list-item>
 </template>

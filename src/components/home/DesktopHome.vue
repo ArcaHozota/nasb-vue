@@ -35,14 +35,39 @@ const emit = defineEmits<{
   "update:page": [page: number];
 }>();
 
-// 選んだ曲。ページや検索が変わってその曲が一覧に無くなったら、先頭の曲を表示する
+// 選んだ曲。ページや検索が変わって新しい一覧が届いたら、先頭の曲を表示する
 const selectedId = ref<string | null>(null);
+
+// ===== ページ送りの動き「めくりの影がよぎる」(docs/UIGuidelines.md の 6.1) =====
+// ページを送って新しいページの行が届いたら(押した瞬間ではなく、届いてから)、
+//   一覧: 前のページの行はすぐ消し、新しい行がふわっと現れる(Vuetify の v-fade-transition、hide-on-leave)
+//   影  : リング側から薄い影の帯が一覧を横切る(次は右から左へ、前は左から右へ。自前の要素)
+//   詳細: 右のカードも同じ v-fade-transition で入れ替える
+// 検索し直したとき・同じページの取り直し・行を押したり↑↓で曲を選んだときは動かさない。
+// OS で「動きを減らす」を選んでいるときは動かさない(Vuetify の v-fade-transition も影の帯も)。
+/** 一覧に出しているページと検索語(押したページではなく、行が届いたページ) */
+const shownPage = ref(props.page);
+const shownKeyword = ref(props.submittedKeyword);
+/** 今のページ送りの向き(1: 次、-1: 前)。動かさないときは null。id は影の帯を毎回作り直すため */
+const turn = ref<{ id: number; dir: 1 | -1 } | null>(null);
+let turnCount = 0;
 watch(
-  () => `${props.page}|${props.submittedKeyword}`,
+  () => props.records,
   () => {
-    selectedId.value = null;
+    const sameSearch = props.submittedKeyword === shownKeyword.value;
+    const dir = sameSearch ? Math.sign(props.page - shownPage.value) : 0;
+    if (!sameSearch || dir !== 0) selectedId.value = null;
+    shownPage.value = props.page;
+    shownKeyword.value = props.submittedKeyword;
+    turn.value = dir === 0 ? null : { id: ++turnCount, dir: dir as 1 | -1 };
   },
 );
+/** 曲を選ぶ(行を押す・↑↓)。ページ送りの動きは止め、右の詳細はすぐ替える */
+const select = (id: string | null) => {
+  turn.value = null;
+  selectedId.value = id;
+};
+
 const selectedIndex = computed(() =>
   Math.max(
     0,
@@ -66,9 +91,12 @@ const onListKeyDown = (e: KeyboardEvent) => {
     props.records.length - 1,
     Math.max(0, selectedIndex.value + (e.key === "ArrowDown" ? 1 : -1)),
   );
-  selectedId.value = props.records[next]?.id ?? null;
-  const rows = list.value?.$el.querySelectorAll<HTMLElement>("[data-hymn-row]");
-  rows?.[next]?.focus();
+  const id = props.records[next]?.id ?? null;
+  select(id);
+  // ページ送りの直後は、消える前のページの行(隠したもの)も少しの間残るので、曲の ID で探す
+  list.value?.$el
+    .querySelector<HTMLElement>(`[data-hymn-row="${id}"]`)
+    ?.focus();
 };
 
 const { searching, firstLoad, caption } = useHomeListSummary(props);
@@ -183,16 +211,32 @@ const { searching, firstLoad, caption } = useHomeListSummary(props);
             @keydown="onListKeyDown"
             @scroll.passive="syncRingScroll"
           >
-            <HymnListRow
-              v-for="(r, i) in records"
-              :key="r.id"
-              :hymn="r"
-              :no="hymnNo(page, pageSize, i)"
-              :searching="searching"
-              :active="i === selectedIndex"
-              @click="selectedId = r.id"
-            />
+            <!-- ページを送ったときだけ、新しいページの行をふわっと出す(前の行はすぐ隠す) -->
+            <v-fade-transition group hide-on-leave :disabled="!turn">
+              <HymnListRow
+                v-for="(r, i) in records"
+                :key="r.id"
+                :hymn="r"
+                :no="hymnNo(shownPage, pageSize, i)"
+                :searching="searching"
+                :active="i === selectedIndex"
+                @click="select(r.id)"
+              />
+            </v-fade-transition>
           </v-list>
+          <!-- めくりの影: リング側から薄い影の帯が一覧を横切る(一覧の枠の中だけに見せる) -->
+          <div class="desktop-home__shade-clip" aria-hidden="true">
+            <span
+              v-if="turn"
+              :key="turn.id"
+              :class="[
+                'desktop-home__shade',
+                turn.dir > 0
+                  ? 'desktop-home__shade--next'
+                  : 'desktop-home__shade--prev',
+              ]"
+            />
+          </div>
           <!-- リングは一覧の外側に描き、行と同じ距離だけスクロールさせる。 -->
           <div class="desktop-home__rings" aria-hidden="true">
             <div :style="{ transform: `translateY(${-listScrollTop}px)` }">
@@ -233,31 +277,33 @@ const { searching, firstLoad, caption } = useHomeListSummary(props);
         </nav>
       </v-card>
 
-      <!-- ===== 右: 選んだ曲 ===== -->
-      <HymnDetail
-        v-if="selected"
-        :key="selected.id"
-        :hymn="selected"
-        :terms="terms"
-        :download="download"
-      />
-      <v-card
-        v-else
-        flat
-        rounded="xl"
-        class="desktop-home__card desktop-home__placeholder"
-      >
-        <v-progress-circular
-          v-if="firstLoad"
-          indeterminate
-          size="24"
-          width="2"
-          color="primary"
+      <!-- ===== 右: 選んだ曲(ページを送ったときだけ、新しい曲をふわっと出す) ===== -->
+      <v-fade-transition hide-on-leave :disabled="!turn">
+        <HymnDetail
+          v-if="selected"
+          :key="selected.id"
+          :hymn="selected"
+          :terms="terms"
+          :download="download"
         />
-        <span v-else class="text-body-medium"
-          >左の一覧から曲を選んでください。</span
+        <v-card
+          v-else
+          flat
+          rounded="xl"
+          class="desktop-home__card desktop-home__placeholder"
         >
-      </v-card>
+          <v-progress-circular
+            v-if="firstLoad"
+            indeterminate
+            size="24"
+            width="2"
+            color="primary"
+          />
+          <span v-else class="text-body-medium"
+            >左の一覧から曲を選んでください。</span
+          >
+        </v-card>
+      </v-fade-transition>
     </main>
   </div>
 </template>
@@ -424,6 +470,52 @@ const { searching, firstLoad, caption } = useHomeListSummary(props);
   border-top-color: rgb(var(--v-theme-home-gold-light));
   border-width: var(--ring-stroke) var(--ring-stroke) 0;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+/* めくりの影: 一覧の枠(見出しとページ送りの間)の中だけに見せる。リングは枠の外にあるので影はかからない */
+.desktop-home__shade-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 影の帯: 一覧の幅の45%、濃い茶(home-ink)の12%。動かすのは「動きを減らす」を選んでいないときだけ */
+.desktop-home__shade {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 45%;
+  background: rgb(var(--v-theme-home-ink));
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 次: リング側(右)から左へ。前: 左からリング側(右)へ。0.35秒 */
+  .desktop-home__shade--next {
+    animation: desktop-home-shade-next 0.35s ease-in-out;
+  }
+  .desktop-home__shade--prev {
+    animation: desktop-home-shade-prev 0.35s ease-in-out;
+  }
+}
+@keyframes desktop-home-shade-next {
+  from {
+    opacity: 0.12;
+    transform: translateX(230%);
+  }
+  to {
+    opacity: 0.12;
+    transform: translateX(-110%);
+  }
+}
+@keyframes desktop-home-shade-prev {
+  from {
+    opacity: 0.12;
+    transform: translateX(-110%);
+  }
+  to {
+    opacity: 0.12;
+    transform: translateX(230%);
+  }
 }
 .desktop-home__skeleton {
   border-bottom: 1px solid rgb(var(--v-theme-home-divider));
