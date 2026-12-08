@@ -6,11 +6,11 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", redirect: "/home" },
-    { path: "/home", component: () => import("@/pages/HomeView.vue") },
+    { path: "/home", component: () => import("@/pages/HomePage.vue") },
     // ログイン・管理画面は PC 専用(pcOnly)。モバイルの幅で開くとホームへ戻す
     {
       path: "/login",
-      component: () => import("@/pages/LoginView.vue"),
+      component: () => import("@/pages/LoginPage.vue"),
       meta: { pcOnly: true },
     },
     {
@@ -20,27 +20,27 @@ const router = createRouter({
       children: [
         {
           path: "mainmenu",
-          component: () => import("@/pages/MainMenuView.vue"),
+          component: () => import("@/pages/MainMenuPage.vue"),
         },
-        { path: "hymns", component: () => import("@/pages/HymnListView.vue") },
+        { path: "hymns", component: () => import("@/pages/HymnListPage.vue") },
         {
           path: "hymns/random-five",
-          component: () => import("@/pages/RandomFiveView.vue"),
+          component: () => import("@/pages/RandomFivePage.vue"),
         },
         {
           path: "books/add",
-          component: () => import("@/pages/BookAdditionView.vue"),
+          component: () => import("@/pages/BookAdditionPage.vue"),
         },
         {
           path: "personal",
-          component: () => import("@/pages/PersonalView.vue"),
+          component: () => import("@/pages/PersonalPage.vue"),
         },
-        { path: "error", component: () => import("@/pages/ErrorView.vue") },
+        { path: "error", component: () => import("@/pages/ErrorPage.vue") },
       ],
     },
     {
       path: "/:pathMatch(.*)*",
-      component: () => import("@/pages/NotFoundView.vue"),
+      component: () => import("@/pages/NotFoundPage.vue"),
     },
   ],
 });

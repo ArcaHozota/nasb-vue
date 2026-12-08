@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 賛美歌一覧の表のフッター(HymnListView の v-data-table-server の #bottom に置く)。
+// 賛美歌一覧の表のフッター(HymnListPage の v-data-table-server の #bottom に置く)。
 // surface の背景・濃い灰色・semi-bold の枠に、Vuetify の部品で次を並べる(右から):
 //   最初・前・次・最後のページのボタン(v-pagination。ページ番号は出さない)
 //   範囲と件数(Vuetify の表の標準フッターと同じ形「1-10 件目 / 350件」)

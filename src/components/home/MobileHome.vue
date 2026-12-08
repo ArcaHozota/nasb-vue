@@ -3,7 +3,7 @@
 //   一覧: 曲を縦に並べ、下までフリックすると次の曲を自動で読み足す(v-infinite-scroll)。
 //   詳細: 曲を押すと下からシート(v-bottom-sheet)で出る。左右にスワイプで前後の曲へ(v-window)、
 //         上の取っ手を下へスワイプ・背景を押す・×で閉じる。中身は PC版と同じ HymnDetail(compact)。
-// データ取得・検索の状態は HomeView.vue が持つ。
+// データ取得・検索の状態は HomePage.vue が持つ。
 import { computed, ref, watch } from "vue";
 import type { HymnSummary } from "@/api/hymns";
 import JerusalemCross from "@/components/JerusalemCross.vue";

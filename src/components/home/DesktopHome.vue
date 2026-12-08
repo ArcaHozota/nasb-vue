@@ -2,7 +2,7 @@
 // PC版ホーム画面。上にヘッダー(ロゴ・検索・ログイン)、下に左右2つのカード。
 //   左: 曲の一覧(一致度の丸・曲名・韓国語名・一致度)。1ページ10曲。
 //   右: 左で選んだ曲の詳細(HymnDetail)。
-// データ取得・検索・ページ送りの状態は HomeView.vue が持つ。
+// データ取得・検索・ページ送りの状態は HomePage.vue が持つ。
 import "@/plugins/fonts/sans-800"; // 「ログイン」ボタンの太さ800
 import { computed, ref, watch } from "vue";
 import type { HymnSummary } from "@/api/hymns";
