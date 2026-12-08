@@ -37,9 +37,9 @@ describe("extractMessage", () => {
     expect(extractMessage(data, "保存に失敗しました")).toBe(
       "保存に失敗しました",
     );
-    expect(
-      extractMessage({ response: { data } }, "保存に失敗しました"),
-    ).toBe("保存に失敗しました");
+    expect(extractMessage({ response: { data } }, "保存に失敗しました")).toBe(
+      "保存に失敗しました",
+    );
   });
 
   it.each(["  詳細なエラーです\n", { message: "  詳細なエラーです\n" }])(
@@ -53,9 +53,9 @@ describe("extractMessage", () => {
   );
 
   it("応答本文が文字列ならそれを返す", () => {
-    expect(
-      extractMessage({ response: { data: "重複しています" } }, "fb"),
-    ).toBe("重複しています");
+    expect(extractMessage({ response: { data: "重複しています" } }, "fb")).toBe(
+      "重複しています",
+    );
   });
 
   it("応答本文の message を返す", () => {
@@ -67,9 +67,9 @@ describe("extractMessage", () => {
   it("読めなければ fallback", () => {
     expect(extractMessage(new Error("x"), "fb")).toBe("fb");
     expect(extractMessage(null, "fb")).toBe("fb");
-    expect(
-      extractMessage({ response: { data: { other: 1 } } }, "fb"),
-    ).toBe("fb");
+    expect(extractMessage({ response: { data: { other: 1 } } }, "fb")).toBe(
+      "fb",
+    );
   });
 
   it("Axios エラーでは通信エラーの message より応答本文を優先する", () => {

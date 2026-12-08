@@ -1,24 +1,47 @@
 import { expect, test, type Page } from "@playwright/test";
 import { makeHymns, mockApi } from "./mock-api";
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+});
 
 /** 指でなぞる(CDP のタッチ入力。v-window の左右スワイプ・シートの取っ手を下へ) */
-async function swipe(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+async function swipe(
+  page: Page,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+) {
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [from],
+  });
   const steps = 8;
   for (let i = 1; i <= steps; i++) {
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchMove",
-      touchPoints: [{ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps }],
+      touchPoints: [
+        {
+          x: from.x + ((to.x - from.x) * i) / steps,
+          y: from.y + ((to.y - from.y) * i) / steps,
+        },
+      ],
     });
   }
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
 }
 
 /** 指で上へフリックする(CDP のタッチのスクロール操作。distance だけ中身を上へ送る) */
-async function flickUp(page: Page, at: { x: number; y: number }, distance: number) {
+async function flickUp(
+  page: Page,
+  at: { x: number; y: number },
+  distance: number,
+) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Input.synthesizeScrollGesture", {
     ...at,
@@ -28,7 +51,9 @@ async function flickUp(page: Page, at: { x: number; y: number }, distance: numbe
   });
 }
 
-test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、下までフリックで読み足し、曲を押すと詳細シート、左右スワイプで前後の曲", async ({ page }) => {
+test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、下までフリックで読み足し、曲を押すと詳細シート、左右スワイプで前後の曲", async ({
+  page,
+}) => {
   await mockApi(page, { hymns: makeHymns(25) });
   await page.goto("/home");
 
@@ -55,8 +80,12 @@ test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、�
         })
         .map((r) => r.querySelector(".hymn-row__jp")?.textContent);
     });
-  expect(await shownRows()).toEqual(Array.from({ length: 7 }, (_, i) => `賛美歌${i + 1}`));
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
+  expect(await shownRows()).toEqual(
+    Array.from({ length: 7 }, (_, i) => `賛美歌${i + 1}`),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+    844,
+  );
 
   // 枠の中を指で上へフリックすると、枠の中の曲だけが上へ動く。検索欄・件数・聖句は動かない
   const search = page.getByRole("search");
@@ -68,7 +97,9 @@ test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、�
   const tops = await fixedTops();
   const frameBox = (await frame.boundingBox())!;
   await flickUp(page, { x: 195, y: frameBox.y + frameBox.height - 60 }, 320);
-  await expect.poll(() => frame.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+  await expect
+    .poll(() => frame.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(200);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await fixedTops()).toEqual(tops);
   expect((await shownRows())[0]).not.toBe("賛美歌1");
@@ -94,15 +125,22 @@ test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、�
   const sheet = page.locator(".mobile-sheet__card");
   await expect(sheet.getByText("2 / 25")).toBeVisible();
   await expect(sheet).toHaveCSS("background-color", "rgb(249, 250, 251)");
-  await expect(sheet.getByRole("article")).toHaveCSS("background-color", "rgb(249, 250, 251)");
+  await expect(sheet.getByRole("article")).toHaveCSS(
+    "background-color",
+    "rgb(249, 250, 251)",
+  );
   await expect(sheet.getByRole("heading", { name: "賛美歌2" })).toBeVisible();
-  await expect(sheet.getByRole("button", { name: "ト長調の楽譜をダウンロード" })).toBeVisible();
+  await expect(
+    sheet.getByRole("button", { name: "ト長調の楽譜をダウンロード" }),
+  ).toBeVisible();
   // シートが下から上がりきるのを待つ(途中で触ると背景に当たる)
   await page.waitForTimeout(600);
   // シートは画面の高さの 88%
   const sheetBox = await sheet.boundingBox();
   expect(Math.round(sheetBox!.height)).toBe(Math.round(844 * 0.88));
-  await page.screenshot({ path: process.env.MOBILE_SHOT ?? "test-results/home-mobile-sheet.png" });
+  await page.screenshot({
+    path: process.env.MOBILE_SHOT ?? "test-results/home-mobile-sheet.png",
+  });
 
   // 左へスワイプで次の曲、右へスワイプで前の曲
   await swipe(page, { x: 330, y: 600 }, { x: 40, y: 600 });
@@ -117,7 +155,9 @@ test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、�
   await expect(sheet).toBeHidden();
 });
 
-test("モバイルホーム: 曲が少なくても一覧の枠は7曲分の高さのまま", async ({ page }) => {
+test("モバイルホーム: 曲が少なくても一覧の枠は7曲分の高さのまま", async ({
+  page,
+}) => {
   await mockApi(page, { hymns: makeHymns(3) });
   await page.goto("/home");
   const list = page.getByRole("region", { name: "曲の一覧" });
@@ -126,12 +166,18 @@ test("モバイルホーム: 曲が少なくても一覧の枠は7曲分の高�
   await expect(list).toHaveJSProperty("offsetHeight", 450);
 });
 
-test("モバイルでログイン・管理画面のアドレスを直接開くと、理由を知らせてホームへ戻す", async ({ page }) => {
+test("モバイルでログイン・管理画面のアドレスを直接開くと、理由を知らせてホームへ戻す", async ({
+  page,
+}) => {
   await mockApi(page, { loggedIn: true, hymns: makeHymns(3) });
   for (const path of ["/login", "/hymns"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByText("管理画面はPCからご利用ください。")).toBeVisible();
+    await expect(
+      page.getByText("管理画面はPCからご利用ください。"),
+    ).toBeVisible();
   }
-  await expect(page.getByRole("textbox", { name: "パスワード" })).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "パスワード" })).toHaveCount(
+    0,
+  );
 });

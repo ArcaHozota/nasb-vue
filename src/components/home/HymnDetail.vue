@@ -152,9 +152,7 @@ const termsLabel = computed(() => props.terms.join("・"));
         >＊はオリジナルキー</span
       >
       <span v-if="keysQuery.error.value" class="hymn-detail__err">
-        {{
-          extractMessage(keysQuery.error.value, "楽譜の確認に失敗しました")
-        }}
+        {{ extractMessage(keysQuery.error.value, "楽譜の確認に失敗しました") }}
       </span>
     </div>
 
@@ -193,12 +191,7 @@ const termsLabel = computed(() => props.terms.join("・"));
         />
       </div>
       <p v-if="lyricQuery.error.value" class="py-6 text-body-medium">
-        {{
-          extractMessage(
-            lyricQuery.error.value,
-            "歌詞の取得に失敗しました",
-          )
-        }}
+        {{ extractMessage(lyricQuery.error.value, "歌詞の取得に失敗しました") }}
       </p>
       <template v-if="lyricQuery.isSuccess.value">
         <div v-if="lyric" class="hymn-detail__lyric">

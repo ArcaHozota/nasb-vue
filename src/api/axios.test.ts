@@ -1,6 +1,10 @@
 // api/axios.ts のインターセプター(CSRFトークンの付与・403時の再送・401時の強制ログアウト)。
 // 実際の通信はせず、axios の adapter を差し替えて応答を作る。
-import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
+import {
+  AxiosError,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 
@@ -38,7 +42,13 @@ function respondWith(handler: Handler) {
       config,
     };
     if (status >= 400) {
-      throw new AxiosError(`HTTP ${status}`, "ERR_BAD_RESPONSE", config, null, response);
+      throw new AxiosError(
+        `HTTP ${status}`,
+        "ERR_BAD_RESPONSE",
+        config,
+        null,
+        response,
+      );
     }
     return response;
   };
@@ -65,7 +75,11 @@ beforeEach(() => {
   csrfIssued = 0;
   hardRedirectHome.mockReset();
   setActivePinia(createPinia());
-  useCsrfStore().csrf = { token: "token-0", headerName: "X-CSRF-TOKEN", parameterName: "_csrf" };
+  useCsrfStore().csrf = {
+    token: "token-0",
+    headerName: "X-CSRF-TOKEN",
+    parameterName: "_csrf",
+  };
 });
 
 describe("CSRF トークン", () => {
@@ -119,7 +133,10 @@ describe("403 のときの再送", () => {
 
 describe("401 のとき", () => {
   it("別端末ログイン(SESSION_INVALIDATED)なら、メッセージつきでホームへ戻す", async () => {
-    respondWith(() => ({ status: 401, data: { error: "SESSION_INVALIDATED" } }));
+    respondWith(() => ({
+      status: 401,
+      data: { error: "SESSION_INVALIDATED" },
+    }));
 
     // ページ遷移するので Promise は決着しない(以降のエラー表示を走らせないため)
     void api.get("/hymns");

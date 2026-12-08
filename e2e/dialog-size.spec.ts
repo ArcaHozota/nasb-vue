@@ -26,25 +26,34 @@ test("確認ダイアログは幅363px・高さ225pxで固定し、アイコン�
   for (const text of texts) {
     // 画面の操作を経ずに、テスト用の入口(自動操作のブラウザでだけ置かれる)から直接ダイアログを出す
     await page.evaluate((t) => {
-      const hook = (window as unknown as {
-        __nasbFeedbackTest: { confirm: (text: string, title: string) => Promise<boolean> };
-      }).__nasbFeedbackTest;
+      const hook = (
+        window as unknown as {
+          __nasbFeedbackTest: {
+            confirm: (text: string, title: string) => Promise<boolean>;
+          };
+        }
+      ).__nasbFeedbackTest;
       void hook.confirm(t, "お知らせ");
     }, text);
     const dialog = page.getByRole("alertdialog");
     await expect(dialog.locator("#feedback-dialog-text")).toHaveText(text);
     const card = dialog.locator(".v-card");
-    await expect.poll(async () => {
-      const b = (await card.boundingBox())!;
-      return [Math.round(b.width), Math.round(b.height)];
-    }).toEqual([363, 225]);
+    await expect
+      .poll(async () => {
+        const b = (await card.boundingBox())!;
+        return [Math.round(b.width), Math.round(b.height)];
+      })
+      .toEqual([363, 225]);
     // MDI のアイコンは24の枠の中に直径20の円を描く。枠 39.6px で円の直径が33px
     const icon = (await dialog.locator(".feedback-dialog-icon").boundingBox())!;
     expect(icon.width).toBeCloseTo(39.6, 1);
     expect(icon.height).toBeCloseTo(39.6, 1);
     expect((icon.width * 20) / 24).toBeCloseTo(33, 1);
     // タイトルはどの確認ダイアログでも info の色
-    await expect(dialog.locator("#feedback-dialog-title")).toHaveCSS("color", "rgb(53, 53, 66)");
+    await expect(dialog.locator("#feedback-dialog-title")).toHaveCSS(
+      "color",
+      "rgb(53, 53, 66)",
+    );
     const overflow = await dialog
       .locator(".feedback-dialog-main")
       .evaluate((el) => el.scrollHeight - el.clientHeight);

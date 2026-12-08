@@ -41,7 +41,9 @@ test.describe("ログイン", () => {
     await page.getByRole("button", { name: "ログイン" }).click();
 
     await expect(
-      page.getByText("ログインできませんでした。時間をおいて再度お試しください。"),
+      page.getByText(
+        "ログインできませんでした。時間をおいて再度お試しください。",
+      ),
     ).toBeVisible();
     await expect(
       page.getByText("ユーザー名またはパスワードが正しくありません。"),
@@ -59,10 +61,12 @@ test.describe("ログイン", () => {
     await username.fill("tester");
     await username.press("Enter");
     // 待機中は入力欄が非表示・無効になる。フォームの連続送信もガードする。
-    await page.getByRole("form", { name: "ログイン", exact: true }).evaluate((form) => {
-      (form as HTMLFormElement).requestSubmit();
-      (form as HTMLFormElement).requestSubmit();
-    });
+    await page
+      .getByRole("form", { name: "ログイン", exact: true })
+      .evaluate((form) => {
+        (form as HTMLFormElement).requestSubmit();
+        (form as HTMLFormElement).requestSubmit();
+      });
 
     await expect(
       page.getByText("ユーザー名またはパスワードが正しくありません。"),
@@ -89,8 +93,12 @@ test("入力欄: outlined の欄の中にラベル・アイコンがあり、目
   const username = page.getByLabel("ユーザー名");
   const password = page.getByLabel("パスワード", { exact: true });
   // ラベルは欄の中(Vuetify の浮くラベル)。欄の外の別のラベルは置かない
-  await expect(card.locator(".login-card__input .v-field--variant-outlined")).toHaveCount(2);
-  await expect(card.locator(".login-card__input .v-field__prepend-inner .v-icon")).toHaveCount(2);
+  await expect(
+    card.locator(".login-card__input .v-field--variant-outlined"),
+  ).toHaveCount(2);
+  await expect(
+    card.locator(".login-card__input .v-field__prepend-inner .v-icon"),
+  ).toHaveCount(2);
 
   await username.fill("tester");
   await password.fill("secret");
@@ -108,7 +116,8 @@ test("入力欄: outlined の欄の中にラベル・アイコンがあり、目
   await expect(page).toHaveURL(/\/login$/);
 
   await password.focus();
-  if (process.env.LOGIN_SHOT) await card.screenshot({ path: process.env.LOGIN_SHOT });
+  if (process.env.LOGIN_SHOT)
+    await card.screenshot({ path: process.env.LOGIN_SHOT });
 });
 
 test("入力チェック: ユーザー名・パスワードが空なら、それぞれの欄に「入力してください。」を出し、送信しない", async ({

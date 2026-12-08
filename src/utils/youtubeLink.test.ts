@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { safeYoutubeUrl, youtubeLinkError, YOUTUBE_LINK_MESSAGE } from "./youtubeLink";
+import {
+  safeYoutubeUrl,
+  youtubeLinkError,
+  YOUTUBE_LINK_MESSAGE,
+} from "./youtubeLink";
 
 describe("safeYoutubeUrl", () => {
   it("YouTube の http/https のリンクは開いてよい", () => {
-    expect(safeYoutubeUrl("https://youtu.be/AAAAAAAAAAA")).toBe("https://youtu.be/AAAAAAAAAAA");
-    expect(safeYoutubeUrl(" https://www.youtube.com/watch?v=AAAAAAAAAAA ")).toBe(
-      "https://www.youtube.com/watch?v=AAAAAAAAAAA",
+    expect(safeYoutubeUrl("https://youtu.be/AAAAAAAAAAA")).toBe(
+      "https://youtu.be/AAAAAAAAAAA",
     );
-    expect(safeYoutubeUrl("http://m.youtube.com/watch?v=x")).toBe("http://m.youtube.com/watch?v=x");
+    expect(
+      safeYoutubeUrl(" https://www.youtube.com/watch?v=AAAAAAAAAAA "),
+    ).toBe("https://www.youtube.com/watch?v=AAAAAAAAAAA");
+    expect(safeYoutubeUrl("http://m.youtube.com/watch?v=x")).toBe(
+      "http://m.youtube.com/watch?v=x",
+    );
   });
 
   it("javascript: などの危ないリンク、他のサイト、形の崩れたものは開かない", () => {

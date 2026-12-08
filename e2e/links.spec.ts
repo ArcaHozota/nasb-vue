@@ -13,11 +13,15 @@ const hymnsWithLinks = () => {
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test("ホーム: YouTube 以外のリンクの曲は「YouTubeで聴く」を押せない", async ({ page }) => {
+test("ホーム: YouTube 以外のリンクの曲は「YouTubeで聴く」を押せない", async ({
+  page,
+}) => {
   await mockApi(page, { hymns: hymnsWithLinks() });
   await page.goto("/home");
   const rows = page.locator("[data-hymn-row]");
-  const listen = page.getByRole("link", { name: "YouTubeで聴く" }).or(page.getByRole("button", { name: "YouTubeで聴く" }));
+  const listen = page
+    .getByRole("link", { name: "YouTubeで聴く" })
+    .or(page.getByRole("button", { name: "YouTubeで聴く" }));
 
   await expect(listen).toHaveAttribute("href", "https://youtu.be/AAAAAAAAAAA");
   await rows.nth(1).click();
@@ -29,7 +33,9 @@ test("ホーム: YouTube 以外のリンクの曲は「YouTubeで聴く」を押
   await expect(listen).toBeDisabled();
 });
 
-test("賛美歌一覧: YouTube 以外のリンクの行は押せる行にせず、押しても開かない", async ({ page }) => {
+test("賛美歌一覧: YouTube 以外のリンクの行は押せる行にせず、押しても開かない", async ({
+  page,
+}) => {
   await mockApi(page, { loggedIn: true, hymns: hymnsWithLinks() });
   await page.goto("/hymns");
   const rows = page.locator(".hymn-list__row");
@@ -42,7 +48,9 @@ test("賛美歌一覧: YouTube 以外のリンクの行は押せる行にせず�
   await page.exposeFunction("recordOpen", (u: string) => opened.push(u));
   await page.evaluate(() => {
     window.open = ((u: string) => {
-      (window as unknown as { recordOpen: (u: string) => void }).recordOpen(String(u));
+      (window as unknown as { recordOpen: (u: string) => void }).recordOpen(
+        String(u),
+      );
       return null;
     }) as typeof window.open;
   });
@@ -51,7 +59,9 @@ test("賛美歌一覧: YouTube 以外のリンクの行は押せる行にせず�
   await expect.poll(() => opened).toEqual(["https://youtu.be/AAAAAAAAAAA"]);
 });
 
-test("ランダム選択: YouTube のリンクの曲だけを押せる行(リンク)にし、ほかは押せない普通の行にする", async ({ page }) => {
+test("ランダム選択: YouTube のリンクの曲だけを押せる行(リンク)にし、ほかは押せない普通の行にする", async ({
+  page,
+}) => {
   await mockApi(page, { loggedIn: true, hymns: hymnsWithLinks() });
   await page.goto("/hymns/random-five");
   const input = page.getByRole("search").getByLabel("キーワード");
@@ -77,25 +87,44 @@ test("ランダム選択: YouTube のリンクの曲だけを押せる行(リン
     await row.click();
     await expect(row.locator(".v-ripple__container")).toHaveCount(0);
   }
-  await expect(page.locator(".random-five__list").getByRole("link")).toHaveCount(1);
+  await expect(
+    page.locator(".random-five__list").getByRole("link"),
+  ).toHaveCount(1);
   const centers = await page
     .locator(".random-five__jp")
-    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2));
+    .evaluateAll((els) =>
+      els.map(
+        (e) =>
+          e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2,
+      ),
+    );
   expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
 });
 
-test("追加モーダル: リンクが YouTube のURLでなければ、送信せずに欄にエラーを出す", async ({ page }) => {
+test("追加モーダル: リンクが YouTube のURLでなければ、送信せずに欄にエラーを出す", async ({
+  page,
+}) => {
   const api = await mockApi(page, { loggedIn: true, hymns: makeHymns(1) });
   await page.goto("/hymns");
   await page.getByRole("button", { name: "賛美歌情報追加" }).click();
   const dialog = page.getByRole("dialog", { name: "賛美歌情報追加" });
-  await dialog.getByRole("textbox", { name: "日本語名称", exact: true }).fill("新しい歌");
-  await dialog.getByRole("textbox", { name: "韓国語名称", exact: true }).fill("새 노래");
+  await dialog
+    .getByRole("textbox", { name: "日本語名称", exact: true })
+    .fill("新しい歌");
+  await dialog
+    .getByRole("textbox", { name: "韓国語名称", exact: true })
+    .fill("새 노래");
   await dialog.getByRole("textbox", { name: "歌詞", exact: true }).fill("歌詞");
-  await dialog.getByRole("textbox", { name: "リンク", exact: true }).fill("javascript:alert(1)");
+  await dialog
+    .getByRole("textbox", { name: "リンク", exact: true })
+    .fill("javascript:alert(1)");
   await dialog.getByRole("button", { name: "追加", exact: true }).click();
   await expect(
-    dialog.getByText("YouTube のリンク（https://youtu.be/… または https://www.youtube.com/…）を入力してください。"),
+    dialog.getByText(
+      "YouTube のリンク（https://youtu.be/… または https://www.youtube.com/…）を入力してください。",
+    ),
   ).toBeVisible();
-  expect(api.calls.some((c) => c.method === "POST" && c.path === "/hymns")).toBe(false);
+  expect(
+    api.calls.some((c) => c.method === "POST" && c.path === "/hymns"),
+  ).toBe(false);
 });

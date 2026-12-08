@@ -6,11 +6,19 @@ import { useAuthStore } from "./auth";
 import { useCsrfStore } from "./csrf";
 
 describe("ログアウト", () => {
-  beforeEach(() => { setActivePinia(createPinia()); vi.resetAllMocks(); });
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.resetAllMocks();
+  });
   const setup = () => {
-    const auth = useAuthStore(), csrf = useCsrfStore();
+    const auth = useAuthStore(),
+      csrf = useCsrfStore();
     auth.user = { id: "1", username: "user", roles: [] };
-    csrf.csrf = { token: "token", headerName: "X-CSRF-TOKEN", parameterName: "_csrf" };
+    csrf.csrf = {
+      token: "token",
+      headerName: "X-CSRF-TOKEN",
+      parameterName: "_csrf",
+    };
     return { auth, csrf };
   };
   it("成功後は本人・トークンを消し、追加のCSRF取得に依存しない", async () => {
@@ -24,7 +32,9 @@ describe("ログアウト", () => {
   });
   it("ログアウト要求が失敗したときは、再試行できるよう本人・トークンを保持する", async () => {
     const { auth, csrf } = setup();
-    vi.mocked(api.post).mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ data: "" });
+    vi.mocked(api.post)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ data: "" });
     await expect(auth.logout()).rejects.toThrow("offline");
     expect(auth.isLoggedIn).toBe(true);
     expect(csrf.tokenValue()).toBe("token");
@@ -37,11 +47,19 @@ describe("ログイン", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.resetAllMocks();
-    vi.mocked(api.post).mockResolvedValue({ data: { message: "前回のセッションを終了しました" } });
+    vi.mocked(api.post).mockResolvedValue({
+      data: { message: "前回のセッションを終了しました" },
+    });
     vi.mocked(api.get).mockImplementation(async (url: string) =>
       url === "/common/me"
         ? { data: { id: "1", username: "user", roles: [] } }
-        : { data: { token: "t", headerName: "X-CSRF-TOKEN", parameterName: "_csrf" } },
+        : {
+            data: {
+              token: "t",
+              headerName: "X-CSRF-TOKEN",
+              parameterName: "_csrf",
+            },
+          },
     );
   });
 
@@ -49,7 +67,10 @@ describe("ログイン", () => {
     const setItem = vi.fn();
     vi.stubGlobal("localStorage", { setItem });
     await useAuthStore().login("user", "pass");
-    expect(setItem).toHaveBeenCalledWith("redirectMessage", "前回のセッションを終了しました");
+    expect(setItem).toHaveBeenCalledWith(
+      "redirectMessage",
+      "前回のセッションを終了しました",
+    );
     vi.unstubAllGlobals();
   });
 

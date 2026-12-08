@@ -35,9 +35,18 @@ test("プレイリストの作成中に画面を離れると確認し、「戻�
     "data-icon",
     "mdi-help-circle-outline",
   );
-  await expect(dialog.locator(".feedback-dialog-body .v-icon")).toHaveCSS("color", "rgb(53, 94, 59)");
-  await expect(dialog.locator("#feedback-dialog-title")).toHaveCSS("color", "rgb(53, 53, 66)");
-  await expect(dialog.locator("#feedback-dialog-text")).toHaveCSS("font-size", "13px");
+  await expect(dialog.locator(".feedback-dialog-body .v-icon")).toHaveCSS(
+    "color",
+    "rgb(53, 94, 59)",
+  );
+  await expect(dialog.locator("#feedback-dialog-title")).toHaveCSS(
+    "color",
+    "rgb(53, 53, 66)",
+  );
+  await expect(dialog.locator("#feedback-dialog-text")).toHaveCSS(
+    "font-size",
+    "13px",
+  );
   await dialog.getByRole("button", { name: "戻る" }).click();
   await expect(page).toHaveURL(/\/hymns$/);
   const polls = api.calls.filter(
@@ -96,12 +105,16 @@ test("作成中のログアウトは、先に「ログアウトしますか。�
   await page.goto("/hymns");
   await page.getByRole("button", { name: "プレイリスト作成" }).click();
   await expect
-    .poll(() => api.calls.filter((c) => c.path === "/youtube/playlist-status").length)
+    .poll(
+      () =>
+        api.calls.filter((c) => c.path === "/youtube/playlist-status").length,
+    )
     .toBeGreaterThan(0);
 
   const dialog = page.getByRole("alertdialog");
   const logout = page.getByRole("button", { name: "ログアウト", exact: true });
-  const cancels = () => api.calls.filter((c) => c.path === "/youtube/cancel-playlist");
+  const cancels = () =>
+    api.calls.filter((c) => c.path === "/youtube/cancel-playlist");
 
   // ログアウトをやめたら、作成は中止しない
   await logout.click();

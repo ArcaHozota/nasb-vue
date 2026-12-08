@@ -3,7 +3,11 @@ import { hymnNo, matchOf } from "./match";
 
 describe("matchOf", () => {
   it("一致度ごとの文言と色(テーマの色の名前)", () => {
-    expect(matchOf("CADMIUM")).toEqual({ label: "よく一致", color: "match-cadmium", dot: "match-cadmium" });
+    expect(matchOf("CADMIUM")).toEqual({
+      label: "よく一致",
+      color: "match-cadmium",
+      dot: "match-cadmium",
+    });
     expect(matchOf("BURGUNDY").label).toBe("一致");
     expect(matchOf("NAPLES").label).toBe("やや一致");
   });

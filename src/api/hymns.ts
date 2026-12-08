@@ -10,11 +10,7 @@ import api from "@/api/axios";
  * サーバーが将来ほかの値を返しても壊れないよう string も受ける。
  */
 export type LineNumber =
-  | "CADMIUM"
-  | "BURGUNDY"
-  | "NAPLES"
-  | "SNOWY"
-  | (string & {});
+  "CADMIUM" | "BURGUNDY" | "NAPLES" | "SNOWY" | (string & {});
 
 /** 一覧・検索・ランダム選択で返る1曲分 */
 export type HymnSummary = {

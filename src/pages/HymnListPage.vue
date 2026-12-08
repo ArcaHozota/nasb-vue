@@ -347,7 +347,9 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
               <tr
                 v-ripple="!!row.url"
                 :tabindex="row.url ? 0 : undefined"
-                :aria-label="row.url ? `${row.nameJp}をYouTubeで開く` : undefined"
+                :aria-label="
+                  row.url ? `${row.nameJp}をYouTubeで開く` : undefined
+                "
                 :class="[
                   'hymn-list__row noto-serif',
                   { 'is-link': !!row.url, 'is-stale': isFetching || isError },

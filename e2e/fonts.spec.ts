@@ -50,8 +50,9 @@ test("ログイン画面ではゴシック体の追加ウェイトもWOFF2で読
       document.fonts.load('900 26px "Noto Sans JP"', "NASB1995"),
       document.fonts.load('800 14px "Noto Sans JP"', "ログイン"),
     ]);
-    return faces.map((list) =>
-      list.length > 0 && list.every((face) => face.status === "loaded"),
+    return faces.map(
+      (list) =>
+        list.length > 0 && list.every((face) => face.status === "loaded"),
     );
   });
   expect(loaded).toEqual([true, true]);

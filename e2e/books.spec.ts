@@ -17,17 +17,24 @@ async function openBookEditor(page: Page) {
   await expect(page.locator("#chapter-select")).toHaveValue("第1章");
 }
 
-test("本文エディタの名称・複数行・入力エラーを読み上げ用に関連付ける", async ({ page }) => {
+test("本文エディタの名称・複数行・入力エラーを読み上げ用に関連付ける", async ({
+  page,
+}) => {
   await openBookEditor(page);
   const add = page.getByRole("button", { name: "追加", exact: true });
   const addLabel = add.locator(".v-btn__content");
   await expect(addLabel).toHaveCSS("font-family", /^"Noto Serif JP"/);
   await expect(addLabel).toHaveCSS("font-weight", "700");
   // 押せるときは、文字(自前の要素)をアイボリーにする
-  await expect(add.getByText("追加", { exact: true })).toHaveCSS("color", "rgb(255, 255, 240)");
+  await expect(add.getByText("追加", { exact: true })).toHaveCSS(
+    "color",
+    "rgb(255, 255, 240)",
+  );
 
   const addBox = (await add.boundingBox())!;
-  const fieldsBox = (await page.locator(".book-addition__fields").boundingBox())!;
+  const fieldsBox = (await page
+    .locator(".book-addition__fields")
+    .boundingBox())!;
   expect(addBox.x + addBox.width).toBeCloseTo(fieldsBox.x + fieldsBox.width, 0);
   for (const field of ["book", "chapter"]) {
     const dropdown = page.locator(`.book-addition__field--${field} .v-field`);
@@ -46,7 +53,9 @@ test("本文エディタの名称・複数行・入力エラーを読み上げ�
   }
   await english.focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "選択範囲を赤文字にする", exact: true })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "選択範囲を赤文字にする", exact: true }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(japanese).toBeFocused();
 
@@ -55,7 +64,9 @@ test("本文エディタの名称・複数行・入力エラーを読み上げ�
     await expect(editor).toHaveAttribute("aria-invalid", "true");
     await expect(editor).toHaveAccessibleDescription("入力してください。");
   }
-  expect(await english.getAttribute("aria-describedby")).not.toBe(await japanese.getAttribute("aria-describedby"));
+  expect(await english.getAttribute("aria-describedby")).not.toBe(
+    await japanese.getAttribute("aria-describedby"),
+  );
   await english.fill("English text");
   await expect(english).toHaveAttribute("aria-invalid", "false");
   await expect(english).toHaveAccessibleDescription("");
@@ -89,7 +100,9 @@ for (const key of ["Enter", "Shift+Enter"]) {
   });
 }
 
-test("Shift+Enter の直後、次の描画より先に入力しても、文字は改行の後ろに入る", async ({ page }) => {
+test("Shift+Enter の直後、次の描画より先に入力しても、文字は改行の後ろに入る", async ({
+  page,
+}) => {
   await openBookEditor(page);
   const editor = page.locator("[contenteditable]").first();
   await editor.fill("First");

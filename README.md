@@ -8,7 +8,8 @@ Bun 1.4.5 と Node.js を使用する。Bun が未導入の場合は `npm instal
 - `bun run dev` : 開発サーバー(`/api` は `http://localhost:8277` へプロキシ)
 - `bun run build` : `vue-tsc -b` で型チェック後、`dist/` に静的ファイルを生成
 - `bun run test` : ユニットテスト(Vitest。`bun run test:watch` で監視。`bun test` は Bun 自身のテストランナーなので使わない)
-- `bun run lint` : ESLint(Vue 推奨 + TypeScript)
+- `bun run lint` : ESLint(Vue 推奨 + TypeScript。見た目の整形は Prettier に任せる)
+- `bun run format` : Prettier でソース全体を整形(`bun run format:check` で整形漏れの確認だけ)
 - `bun run e2e` : 画面を通したテスト(Playwright。nasb-next の e2e/ と同じ。`/api/**` はブラウザ側で差し替えるのでバックエンド不要)
 - `docker build .` : nginx で静的配信(ポート3000、SPAフォールバック付き)
 

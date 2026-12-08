@@ -222,9 +222,13 @@ Docker のビルドステージでは `oven/bun` から `package.json` と同じ
 | `bun run dev`                   | 開発サーバーの起動                                                                                                      |
 | `bun run build`                 | 型検査と本番向けビルド                                                                                                  |
 | `bun run test`                  | Vitest によるユニット・DOMテスト                                                                                        |
-| `bun run lint`                  | ESLint による静的解析                                                                                                   |
+| `bun run lint`                  | ESLint による静的解析。見た目の整形ルールは切り、Prettier に任せる                                                      |
+| `bun run format`                | Prettier によるソース全体の整形                                                                                         |
+| `bun run format:check`          | 整形されていないファイルの確認                                                                                          |
 | `bun run e2e`                   | Playwright による画面操作テスト                                                                                         |
 | `docker build .`                | ビルド済みファイルを nginx で配信するイメージの作成。本番のアプリサーバーは arm64 のため、本番用は `linux/arm64` で作る |
+
+整形の決まりは `.prettierrc.json`（1行80文字、ダブルクォート、セミコロンあり）に置き、`bun.lock` などは `.prettierignore` で外す。整形はファイルを保存するたびには行わず、`bun run format` でまとめて行う。
 
 テストには、認証ガード、画面幅ガード、CSRF再送、セッション失効、検索、調の並び、未保存確認、プレイリスト、ログイン、ホーム（PC・モバイル、PCのページ送りの動き、モバイルの7曲分の一覧の枠）、サイドバー、賛美歌操作等のケースがある。E2E の初回実行前や Playwright の更新後は、`bunx playwright install chromium` でブラウザを導入する。CI では `bun run build` の後に `bun run e2e` を実行する。確認ダイアログの大きさの E2E は、全文言のダイアログを出すために、自動操作のブラウザ（`navigator.webdriver` が true）でだけ置かれるテスト用の入口 `window.__nasbFeedbackTest`（確認ダイアログを出すだけ）を使う。E2E は API をモックするため、実バックエンドや Google・YouTube との接続を保証しない。実環境の結合試験、性能・セキュリティ試験、受入基準や実施結果は別途確認する。
 

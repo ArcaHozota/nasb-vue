@@ -1,0 +1,5 @@
+# Prettier は .gitignore に書いたもの(node_modules・dist・test-results など)も外す。
+# ここにはそれ以外で整形しないものを書く。
+bun.lock
+public/
+docs/diagrams/*.svg

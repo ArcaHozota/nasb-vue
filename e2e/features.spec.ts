@@ -11,7 +11,10 @@ test("賛美歌一覧のプレイリスト作成は、検索条件だけを送�
   await search.fill("賛美");
   const searched = page.waitForResponse((response) => {
     const url = new URL(response.url());
-    return url.pathname === "/api/hymns" && url.searchParams.get("keyword") === "賛美";
+    return (
+      url.pathname === "/api/hymns" &&
+      url.searchParams.get("keyword") === "賛美"
+    );
   });
   await search.press("Enter");
   await searched; // 件数が検索前と同じでも、検索の通信が終わってから回数を比較する
@@ -77,9 +80,15 @@ test("編集モーダル: 読み込んだ内容を表示し、廃棄で元に戻
 
   await page.getByRole("button", { name: "編集" }).first().click();
   const dialog = page.getByRole("dialog", { name: "賛美歌情報更新" });
-  await expect(dialog.locator(".v-card")).toHaveCSS("background-color", "rgb(249, 250, 251)");
+  await expect(dialog.locator(".v-card")).toHaveCSS(
+    "background-color",
+    "rgb(249, 250, 251)",
+  );
   const nameJp = dialog.getByLabel("日本語名称");
-  await expect(dialog.getByText("賛美歌情報更新", { exact: true })).toHaveCSS("font-weight", "700");
+  await expect(dialog.getByText("賛美歌情報更新", { exact: true })).toHaveCSS(
+    "font-weight",
+    "700",
+  );
   await expect(nameJp).toHaveValue("賛美歌1");
   await expect(nameJp).toHaveCSS("font-family", /^"Noto Serif JP"/);
   await expect(nameJp).toHaveCSS("font-weight", "600");
@@ -99,15 +108,27 @@ test("追加モーダル: 入力の案内を出し、空のまま追加すると
 
   await page.getByRole("button", { name: "賛美歌情報追加" }).click();
   const dialog = page.getByRole("dialog", { name: "賛美歌情報追加" });
-  await expect(dialog.locator(".v-card")).toHaveCSS("background-color", "rgb(249, 250, 251)");
-  await expect(dialog.getByText("賛美歌情報追加", { exact: true })).toHaveCSS("font-weight", "700");
-  await expect(dialog.getByText("クラシック", { exact: true })).toHaveCSS("font-weight", "700");
+  await expect(dialog.locator(".v-card")).toHaveCSS(
+    "background-color",
+    "rgb(249, 250, 251)",
+  );
+  await expect(dialog.getByText("賛美歌情報追加", { exact: true })).toHaveCSS(
+    "font-weight",
+    "700",
+  );
+  await expect(dialog.getByText("クラシック", { exact: true })).toHaveCSS(
+    "font-weight",
+    "700",
+  );
   for (const name of ["日本語名称", "韓国語名称", "リンク", "歌詞"]) {
     const field = dialog.getByRole("textbox", { name, exact: true });
     await expect(field).toHaveCSS("font-family", /^"Noto Serif JP"/);
     await expect(field).toHaveCSS("font-weight", "600");
     // ラベルは #label スロットの自前の要素(ゴシック体の semi-bold)
-    const label = dialog.locator(".hymn-form__label").filter({ hasText: name }).first();
+    const label = dialog
+      .locator(".hymn-form__label")
+      .filter({ hasText: name })
+      .first();
     await expect(label).toHaveCSS("font-weight", "600");
     await expect(label).toHaveCSS("font-family", /^"Noto Sans JP"/);
   }

@@ -285,7 +285,12 @@ const onSearch = () => {
               </template>
             </v-list-item>
           </template>
-          <v-list density="compact" min-width="224" bg-color="sidebar" class="text-ivory">
+          <v-list
+            density="compact"
+            min-width="224"
+            bg-color="sidebar"
+            class="text-ivory"
+          >
             <v-list-item
               prepend-icon="mdi-account-cog"
               title="個人スペース"

@@ -64,7 +64,10 @@ test("PCホーム: 左に一覧(1ページ10曲)、右に選んだ曲の詳細",
               const hole = getComputedStyle(ring, pseudoElement);
               const translation = new DOMMatrixReadOnly(hole.transform).m42;
               const center =
-                ringTop + parseFloat(hole.top) + translation + parseFloat(hole.height) / 2;
+                ringTop +
+                parseFloat(hole.top) +
+                translation +
+                parseFloat(hole.height) / 2;
               return Math.abs(center - target);
             });
           });
