@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // ホーム画面(旧 app/home/page.tsx)。PC版・モバイル版とも、クリーム地・白いカード・臙脂の同じ見た目。
 //   PC     : 左右2つのカード(DesktopHome)。左に曲の一覧(ページ送り)、右に選んだ曲の詳細。
-//   モバイル: 曲の一覧(MobileHome)。下までフリックすると読み足し、曲を押すと詳細が下からシートで出る。
+//   モバイル: 曲の一覧(MobileHome)。7曲分の枠の中を下までフリックすると読み足し、曲を押すと詳細が下からシートで出る。
 // ここはデータ取得・検索・ページ送りの状態だけを持つ。
 import { computed, onMounted, ref, watch } from "vue";
 import "@/plugins/fonts/serif";

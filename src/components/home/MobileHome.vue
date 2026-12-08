@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // モバイル版ホーム画面(PC版と同じクリーム地・白いカード・臙脂)。
-//   一覧: 曲を縦に並べ、下までフリックすると次の曲を自動で読み足す(v-infinite-scroll)。
+//   一覧: 7曲分の高さの枠に曲を縦に並べ、枠の中だけをフリックで上下に動かす。
+//         枠の中を下までフリックすると次の曲を自動で読み足す(v-infinite-scroll)。
+//         検索欄・件数・聖句は動かない。
 //   詳細: 曲を押すと下からシート(v-bottom-sheet)で出る。左右にスワイプで前後の曲へ(v-window)、
 //         上の取っ手を下へスワイプ・背景を押す・×で閉じる。中身は PC版と同じ HymnDetail(compact)。
 // データ取得・検索の状態は HomePage.vue が持つ。
@@ -35,9 +37,18 @@ const emit = defineEmits<{ search: []; reload: [] }>();
 // 詳細シートを開く前に、この件数まで近づいたら次の曲を先に読み足しておく
 const PREFETCH_REMAINING = 3;
 
+// 一覧の枠は7曲分の高さ(行は 64px。HymnListRow と同じ)。曲が少なくても枠の高さは変えない
+const ROW_HEIGHT = 64;
+const VISIBLE_ROWS = 7;
+const LIST_HEIGHT = ROW_HEIGHT * VISIBLE_ROWS;
+/** カードの高さ。一覧の枠に上下の線(1px ずつ)を足す。読み込み中・該当なしでも同じ高さ */
+const CARD_HEIGHT = LIST_HEIGHT + 2;
+
 const { searching, firstLoad, caption } = useHomeListSummary(props);
 
-// ===== 一覧: 下までフリックしたら読み足す =====
+// ===== 一覧: 枠の中を下までフリックしたら読み足す =====
+const listScroll = ref<{ $el: HTMLElement } | null>(null);
+const endText = computed(() => `全${props.totalRecords}件を表示しました`);
 type LoadStatus = "ok" | "empty" | "error";
 const onLoad = async ({ done }: { done: (s: LoadStatus) => void }) => {
   if (!props.hasMore) return done("empty");
@@ -83,9 +94,19 @@ const onHandleTouchEnd = (e: TouchEvent) => {
   touchStartY = null;
 };
 
-const onSearch = () => {
+// 検索・ロゴのリセットでは、画面と一覧の枠の中を先頭に戻す
+// (同じ語で検索し直したときは一覧が作り直されないため、枠の中の位置も戻す)
+const toTop = () => {
   window.scrollTo({ top: 0 });
+  listScroll.value?.$el.scrollTo({ top: 0 });
+};
+const onSearch = () => {
+  toTop();
   emit("search");
+};
+const onReload = () => {
+  toTop();
+  emit("reload");
 };
 </script>
 
@@ -99,7 +120,7 @@ const onSearch = () => {
         height="auto"
         class="mobile-home__brand"
         aria-label="ホーム(検索をリセット)"
-        @click="emit('reload')"
+        @click="onReload"
       >
         <span class="mobile-home__brand-inner">
           <JerusalemCross :size="30" />
@@ -153,6 +174,7 @@ const onSearch = () => {
       <v-card
         flat
         rounded="xl"
+        :height="CARD_HEIGHT"
         class="mobile-home__card"
         aria-label="曲の一覧"
         tag="section"
@@ -172,16 +194,20 @@ const onSearch = () => {
           text="別のキーワードで検索してください。"
           class="mobile-home__empty"
         />
-        <!-- 下までフリックすると次の曲を読み足す。検索し直したら作り直して「最後まで読んだ」状態を戻す -->
+        <!-- 7曲分の高さの枠(Vuetify の設定 height)。枠の中だけをフリックで動かし、下まで来たら次の曲を読み足す。
+             検索し直したら作り直して「最後まで読んだ」状態と枠の中の位置を戻す -->
         <v-infinite-scroll
           v-else
+          ref="listScroll"
           :key="submittedKeyword"
+          :height="LIST_HEIGHT"
           side="end"
           margin="300"
           class="mobile-home__infinite"
           @load="onLoad"
         >
-          <v-list bg-color="transparent" class="py-0">
+          <!-- 枠の高さに合わせて縮まないよう flex-shrink-0(Vuetify のユーティリティ) -->
+          <v-list bg-color="transparent" class="py-0 flex-shrink-0">
             <!-- 番号は、読み足した全曲を1ページとして数える(1, 2, 3, …) -->
             <HymnListRow
               v-for="(r, i) in records"
@@ -193,8 +219,14 @@ const onSearch = () => {
               @click="open(i)"
             />
           </v-list>
+          <!-- 下の端: 読み足し中はくるくる、最後まで出したら「全N件を表示しました」。
+               曲が少なく枠の下まで届かないときは読み足しの合図が来ないので、残りが無ければここでも文言を出す -->
+          <template #loading>
+            <v-progress-circular v-if="hasMore" indeterminate />
+            <p v-else class="mobile-home__end">{{ endText }}</p>
+          </template>
           <template #empty>
-            <p class="mobile-home__end">全{{ totalRecords }}件を表示しました</p>
+            <p class="mobile-home__end">{{ endText }}</p>
           </template>
         </v-infinite-scroll>
       </v-card>
@@ -312,8 +344,9 @@ const onSearch = () => {
 .mobile-home__empty {
   color: rgb(var(--v-theme-home-muted));
 }
+/* 一覧の枠の端まで来ても、続けて画面ごと動かさない */
 .mobile-home__infinite {
-  overflow: visible;
+  overscroll-behavior: contain;
 }
 .mobile-home__end {
   padding: 16px 0;
