@@ -1,4 +1,4 @@
-// src/lib/match.ts
+// src/utils/match.ts
 // 一致度(lineNumber)ごとの表示。ホーム(一覧の行・詳細のチップ)と賛美歌一覧(番号の列)で共通に使う。
 // 検索していないときは出さない。色は src/plugins/vuetify.ts のテーマの色の名前で持つ
 // (v-chip の color、bg-* / text-* のクラスにそのまま使える)。

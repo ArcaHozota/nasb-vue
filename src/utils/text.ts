@@ -1,5 +1,5 @@
-// src/lib/text.ts
-import { EMPTY_STRING } from "@/lib/constants";
+// src/utils/text.ts
+import { EMPTY_STRING } from "@/utils/constants";
 
 /**
  * 文字列の「表示幅」を計算する。

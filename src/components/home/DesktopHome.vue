@@ -9,7 +9,7 @@ import type { HymnSummary } from "@/api/hymns";
 import HymnDetail from "@/components/home/HymnDetail.vue";
 import JerusalemCross from "@/components/JerusalemCross.vue";
 import HymnListRow from "@/components/home/HymnListRow.vue";
-import { hymnNo } from "@/lib/match";
+import { hymnNo } from "@/utils/match";
 import { useHomeListSummary } from "@/composables/useHomeListSummary";
 
 const props = defineProps<{

@@ -8,13 +8,13 @@ import { computed, ref } from "vue";
 import { useQuery } from "@tanstack/vue-query";
 import Highlighted from "@/components/Highlighted.vue";
 import KeyStaff from "@/components/home/KeyStaff.vue";
-import { extractMessage } from "@/lib/constants";
-import { keyColor, keyLabel } from "@/lib/keySignature";
-import { countHits, lyricQueryOptions } from "@/lib/lyrics";
-import { scoreKeysQueryOptions } from "@/lib/scoreKeys";
-import { safeYoutubeUrl } from "@/lib/youtubeLink";
+import { extractMessage } from "@/utils/constants";
+import { keyColor, keyLabel } from "@/utils/keySignature";
+import { countHits, lyricQueryOptions } from "@/utils/lyrics";
+import { scoreKeysQueryOptions } from "@/utils/scoreKeys";
+import { safeYoutubeUrl } from "@/utils/youtubeLink";
 import type { HymnSummary } from "@/api/hymns";
-import { matchOf } from "@/lib/match";
+import { matchOf } from "@/utils/match";
 
 const props = defineProps<{
   hymn: HymnSummary;

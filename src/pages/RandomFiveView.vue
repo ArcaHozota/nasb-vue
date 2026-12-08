@@ -7,11 +7,11 @@ import { useQuery } from "@tanstack/vue-query";
 import { fetchRandomHymns, hymnKeys, type RandomPath } from "@/api/hymns";
 import { usePlaylistCreation } from "@/composables/usePlaylistCreation";
 import { useFeedbackStore } from "@/stores/feedback";
-import { EMPTY_STRING, extractMessage } from "@/lib/constants";
+import { EMPTY_STRING, extractMessage } from "@/utils/constants";
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/mainmenu-bg6.webp?no-inline";
 import Hint from "@/components/Hint.vue";
-import { safeYoutubeUrl } from "@/lib/youtubeLink";
+import { safeYoutubeUrl } from "@/utils/youtubeLink";
 
 /** 出した検索。nonce は検索のたびに変える(同じキーワードでも毎回引き直すため) */
 type SearchRequest = { path: RandomPath; keyword: string; nonce: string };

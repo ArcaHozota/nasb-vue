@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 
 const { hardRedirectHome } = vi.hoisted(() => ({ hardRedirectHome: vi.fn() }));
-vi.mock("@/lib/session", () => ({
+vi.mock("@/utils/session", () => ({
   hardRedirectHome,
   SESSION_EXPIRED_MESSAGE: "期限切れ",
   REDIRECT_MESSAGE_KEY: "redirectMessage",

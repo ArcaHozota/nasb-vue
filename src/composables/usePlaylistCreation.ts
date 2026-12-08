@@ -15,8 +15,8 @@ import {
   PlaylistCancelled,
   PlaylistError,
   type PlaylistTarget,
-} from "@/lib/youtube";
-import { extractMessage } from "@/lib/constants";
+} from "@/utils/youtube";
+import { extractMessage } from "@/utils/constants";
 import { useFeedbackStore } from "@/stores/feedback";
 import { usePlaylistJob } from "@/stores/playlistJob";
 

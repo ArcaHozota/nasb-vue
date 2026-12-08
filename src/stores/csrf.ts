@@ -2,7 +2,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import api from "@/api/axios";
-import { EMPTY_STRING } from "@/lib/constants";
+import { EMPTY_STRING } from "@/utils/constants";
 
 export type CsrfToken = {
   token: string;

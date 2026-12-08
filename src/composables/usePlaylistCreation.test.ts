@@ -6,14 +6,14 @@ const { push, createPlaylistAndWait } = vi.hoisted(() => ({
   createPlaylistAndWait: vi.fn(),
 }));
 vi.mock("vue-router", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@/lib/youtube", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/youtube")>()),
+vi.mock("@/utils/youtube", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/utils/youtube")>()),
   createPlaylistAndWait,
 }));
 
 import { usePlaylistCreation } from "./usePlaylistCreation";
 import { useFeedbackStore } from "@/stores/feedback";
-import { PlaylistError } from "@/lib/youtube";
+import { PlaylistError } from "@/utils/youtube";
 import { usePlaylistJob } from "@/stores/playlistJob";
 
 /** confirm を、決まった答えを返す関数に差し替える */

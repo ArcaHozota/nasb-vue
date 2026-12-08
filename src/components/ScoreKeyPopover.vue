@@ -11,7 +11,7 @@
 //     <v-btn :ref="anchorRef" :loading :aria-expanded="open" @click="onClick" />
 //   </ScoreKeyPopover>
 import { computed, ref, type ComponentPublicInstance } from "vue";
-import { chordLabel, type ScoreKey } from "@/lib/scoreKeys";
+import { chordLabel, type ScoreKey } from "@/utils/scoreKeys";
 
 const props = withDefaults(
   defineProps<{

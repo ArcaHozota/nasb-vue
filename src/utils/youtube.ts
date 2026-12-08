@@ -1,8 +1,8 @@
-// src/lib/youtube.ts
+// src/utils/youtube.ts
 // YouTube連携まわりの共通処理。
 
 import api from "@/api/axios";
-import { extractMessage } from "@/lib/constants";
+import { extractMessage } from "@/utils/constants";
 
 // バックエンドの ProjectConstants.MESSAGE_YOUTUBE_REAUTH_REQUIRED と同じ文言。
 // 再認証が必要な409(JSON文字列ボディ)と、未連携の409(ボディなし)を見分けるために使う。

@@ -2,7 +2,7 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { useCsrfStore } from "@/stores/csrf";
 import { useAuthStore } from "@/stores/auth";
-import { hardRedirectHome, SESSION_EXPIRED_MESSAGE } from "@/lib/session";
+import { hardRedirectHome, SESSION_EXPIRED_MESSAGE } from "@/utils/session";
 
 // CSRFリトライ済みかどうかをリクエスト単位で持たせるための拡張
 type CsrfRetryableConfig = InternalAxiosRequestConfig & {

@@ -12,7 +12,7 @@
 import { onScopeDispose } from "vue";
 import axios from "axios";
 import api from "@/api/axios";
-import { hardRedirectHome, SESSION_EXPIRED_MESSAGE } from "@/lib/session";
+import { hardRedirectHome, SESSION_EXPIRED_MESSAGE } from "@/utils/session";
 
 export const SESSION_CHECK_INTERVAL_MS = 15_000;
 

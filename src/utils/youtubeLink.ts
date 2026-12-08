@@ -1,4 +1,4 @@
-// src/lib/youtubeLink.ts
+// src/utils/youtubeLink.ts
 // 賛美歌のリンク(YouTube)を、画面で開いてよい形か確かめる。
 // DB のリンクをそのまま href や window.open に使うと、`javascript:…` などが登録されていた場合に
 // 押した人のブラウザでそのコードが動いてしまう。開くのは http/https で、ホストが YouTube のものだけにする。

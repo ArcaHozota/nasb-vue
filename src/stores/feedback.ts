@@ -3,7 +3,7 @@
 // トーストは v-snackbar-queue、確認ダイアログは v-dialog で描画する。
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { EMPTY_STRING } from "@/lib/constants";
+import { EMPTY_STRING } from "@/utils/constants";
 
 /**
  * 確認ダイアログの色(タイトル・下線・OK ボタン)。

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 検索した語に一致する部分を <mark> で強調して表示する(旧 components/Highlighted.tsx)
 import { computed } from "vue";
-import { splitByTerms } from "@/lib/lyrics";
+import { splitByTerms } from "@/utils/lyrics";
 
 const props = defineProps<{
   text: string;

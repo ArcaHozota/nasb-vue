@@ -7,14 +7,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { storeToRefs } from "pinia";
 import api from "@/api/axios";
 import { fetchHymnDetail, hymnKeys, invalidateHymns } from "@/api/hymns";
-import { invalidateLyric } from "@/lib/lyrics";
+import { invalidateLyric } from "@/utils/lyrics";
 import { useFeedbackStore } from "@/stores/feedback";
 import { useAuthStore } from "@/stores/auth";
 import { useUnsavedChanges } from "@/composables/useUnsavedChanges";
 import { useDuplicateCheck } from "@/composables/useDuplicateCheck";
-import { EMPTY_STRING, extractMessage } from "@/lib/constants";
-import { required } from "@/lib/form";
-import { youtubeLinkError } from "@/lib/youtubeLink";
+import { EMPTY_STRING, extractMessage } from "@/utils/constants";
+import { required } from "@/utils/form";
+import { youtubeLinkError } from "@/utils/youtubeLink";
 
 const props = defineProps<{
   mode: "add" | "edit";

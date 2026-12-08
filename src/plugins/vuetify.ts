@@ -35,7 +35,7 @@ const nasbLight: ThemeDefinition = {
     "home-gold": "#c9b48d", // 五線譜のホバーの枠・飾りの縁
     "home-gold-light": "#b8a888", // 五線譜の無効の文字・飾りの明るい縁
     "home-hover": "#f3e8cf", // 五線譜のホバーの背景
-    // ===== 一致度の色(src/lib/match.ts。「一致」は primary) =====
+    // ===== 一致度の色(src/utils/match.ts。「一致」は primary) =====
     "match-cadmium": "#14653a", // よく一致
     "match-naples": "#8a6400", // やや一致(文字・チップ)
     "match-naples-dot": "#d4a72c", // やや一致(丸)

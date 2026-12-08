@@ -5,8 +5,8 @@ import { ref } from "vue";
 import axios from "axios";
 import api from "@/api/axios";
 import { useFeedbackStore } from "@/stores/feedback";
-import { EMPTY_STRING, extractMessage } from "@/lib/constants";
-import { downloadScore } from "@/lib/download";
+import { EMPTY_STRING, extractMessage } from "@/utils/constants";
+import { downloadScore } from "@/utils/download";
 
 const props = defineProps<{
   hymnId: string;

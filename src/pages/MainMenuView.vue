@@ -3,8 +3,8 @@
 import { onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useFeedbackStore } from "@/stores/feedback";
-import { DELAY_APOLOGY } from "@/lib/constants";
-import { consumeRedirectMessage } from "@/lib/session";
+import { DELAY_APOLOGY } from "@/utils/constants";
+import { consumeRedirectMessage } from "@/utils/session";
 import burgundyImage from "@/assets/burgundy.svg?no-inline";
 import bourbonImage from "@/assets/bourbon.svg?no-inline";
 import orleansImage from "@/assets/orleans.svg?no-inline";

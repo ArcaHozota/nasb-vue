@@ -19,8 +19,8 @@ import { useUnsavedChanges } from "@/composables/useUnsavedChanges";
 import { useDuplicateCheck } from "@/composables/useDuplicateCheck";
 import { useUnsavedGuard } from "@/stores/unsavedGuard";
 import { confirmDiscardUnsaved } from "@/router/guards";
-import { EMPTY_STRING, extractMessage } from "@/lib/constants";
-import { required } from "@/lib/form";
+import { EMPTY_STRING, extractMessage } from "@/utils/constants";
+import { required } from "@/utils/form";
 import "@/plugins/fonts/serif"; // タイトルの明朝体(Noto Serif JP の太字)
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/mainmenu-bg4.webp?no-inline";

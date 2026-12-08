@@ -1,9 +1,9 @@
-// src/lib/download.ts
+// src/utils/download.ts
 // 楽譜(PDF)のダウンロードと、Blob 応答のエラーメッセージ読み取り。
 // ホーム・賛美歌一覧・楽譜アップロードのモーダルで共通に使う。
 import axios from "axios";
 import api from "@/api/axios";
-import { extractMessage } from "@/lib/constants";
+import { extractMessage } from "@/utils/constants";
 import { useFeedbackStore } from "@/stores/feedback";
 
 /** サーバーのメッセージとして画面に出してよい最大の長さ(HTMLのエラーページ等を除くため) */

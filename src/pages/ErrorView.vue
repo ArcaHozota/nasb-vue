@@ -3,7 +3,7 @@
 // /error?errMsg=<base64(UTF-8) を encodeURIComponent したもの>
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { base64ToUtf8 } from "@/lib/constants";
+import { base64ToUtf8 } from "@/utils/constants";
 
 const UNKNOWN = "不明なエラーが発生しました";
 const route = useRoute();

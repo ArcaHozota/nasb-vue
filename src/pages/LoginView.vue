@@ -5,8 +5,8 @@ import "@/plugins/fonts/login";
 import { useRouter } from "vue-router";
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth";
-import { EMPTY_STRING } from "@/lib/constants";
-import { required } from "@/lib/form";
+import { EMPTY_STRING } from "@/utils/constants";
+import { required } from "@/utils/form";
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/login-bg.webp?no-inline";
 

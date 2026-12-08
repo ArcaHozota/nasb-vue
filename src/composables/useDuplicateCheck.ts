@@ -6,7 +6,7 @@ import {
   type MaybeRefOrGetter,
 } from "vue";
 import axios from "axios";
-import { extractMessage } from "@/lib/constants";
+import { extractMessage } from "@/utils/constants";
 
 /** 入力が変わったら以前の検査を無効にし、最新の値の結果だけを返す。 */
 export function useDuplicateCheck(options: {

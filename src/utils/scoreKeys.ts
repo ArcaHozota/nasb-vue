@@ -1,12 +1,12 @@
-// src/lib/scoreKeys.ts
+// src/utils/scoreKeys.ts
 // 楽譜が登録されている調の一覧(GET /hymns/{id}/score?keysOnly=true)の取得。
 // ホーム・賛美歌一覧の両方から使い、vue-query のキャッシュを共有する。
 // 同じ曲の𝄞を続けて押したときに、毎回サーバーへ問い合わせないようにするため。
 // 楽譜をアップロードしたら invalidateScoreKeys() でその曲のキャッシュを捨てる。
 import type { QueryClient } from "@tanstack/vue-query";
 import api from "@/api/axios";
-import { extractMessage } from "@/lib/constants";
-import { keyOrder } from "@/lib/keySignature";
+import { extractMessage } from "@/utils/constants";
+import { keyOrder } from "@/utils/keySignature";
 import { useFeedbackStore } from "@/stores/feedback";
 
 /** 楽譜が登録されている調(旧 components/ScoreKeyPopover.tsx から移動) */

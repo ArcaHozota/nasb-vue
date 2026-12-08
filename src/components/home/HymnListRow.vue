@@ -4,7 +4,7 @@
 //   検索なし : 左に通し番号
 // 行の高さは 64px(PC版は10行で一覧の高さにぴったり収まる)。
 import type { HymnSummary } from "@/api/hymns";
-import { matchOf } from "@/lib/match";
+import { matchOf } from "@/utils/match";
 
 defineProps<{
   hymn: HymnSummary;

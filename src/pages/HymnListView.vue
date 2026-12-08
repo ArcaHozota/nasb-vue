@@ -16,12 +16,12 @@ import {
 } from "@/api/hymns";
 import { usePlaylistCreation } from "@/composables/usePlaylistCreation";
 import { useFeedbackStore } from "@/stores/feedback";
-import { EMPTY_STRING, extractMessage } from "@/lib/constants";
-import { fetchScoreKeysOrToast, invalidateScoreKeys } from "@/lib/scoreKeys";
-import { downloadScoreOrToast } from "@/lib/download";
-import { hymnNameSizeClass } from "@/lib/text";
-import { safeYoutubeUrl } from "@/lib/youtubeLink";
-import { hymnNo, matchOf } from "@/lib/match";
+import { EMPTY_STRING, extractMessage } from "@/utils/constants";
+import { fetchScoreKeysOrToast, invalidateScoreKeys } from "@/utils/scoreKeys";
+import { downloadScoreOrToast } from "@/utils/download";
+import { hymnNameSizeClass } from "@/utils/text";
+import { safeYoutubeUrl } from "@/utils/youtubeLink";
+import { hymnNo, matchOf } from "@/utils/match";
 import PageBackground from "@/components/PageBackground.vue";
 import backgroundImage from "@/assets/mainmenu-bg5.webp?no-inline";
 import HymnScoreModal from "@/components/HymnScoreModal.vue";
@@ -356,7 +356,7 @@ const fetchKeys = (id: string) => fetchScoreKeysOrToast(queryClient, id);
                 @keydown.enter.self="openYoutube(row.url)"
               >
                 <td class="text-center">
-                  <!-- 検索中は一致度(ホームと同じ定義・色。src/lib/match.ts) -->
+                  <!-- 検索中は一致度(ホームと同じ定義・色。src/utils/match.ts) -->
                   <v-chip
                     v-if="isSearching"
                     :color="matchOf(row.lineNumber).color"

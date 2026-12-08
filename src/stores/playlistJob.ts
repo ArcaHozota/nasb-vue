@@ -13,7 +13,7 @@ import api from "@/api/axios";
 import { useCsrfStore } from "@/stores/csrf";
 import { useFeedbackStore } from "@/stores/feedback";
 import { useUnsavedGuard } from "@/stores/unsavedGuard";
-import type { PlaylistStatus } from "@/lib/youtube";
+import type { PlaylistStatus } from "@/utils/youtube";
 
 export const PLAYLIST_LEAVE_CONFIRM_TEXT =
   "プレイリストを作成中です。移動すると作成を中止し、作りかけのプレイリストを削除します。移動しますか。";

@@ -2,8 +2,8 @@
 // 選んだ長調の調号を描いたト音記号の五線譜。押すとその調の楽譜をダウンロードする(PC版ホーム)。
 // 旧 components/home/KeyStaff.tsx
 import { computed } from "vue";
-import { accidentalSteps, keySignature } from "@/lib/keySignature";
-import { TREBLE_CLEF_G_LINE, TREBLE_CLEF_PATH } from "@/lib/trebleClef";
+import { accidentalSteps, keySignature } from "@/utils/keySignature";
+import { TREBLE_CLEF_G_LINE, TREBLE_CLEF_PATH } from "@/utils/trebleClef";
 
 const props = defineProps<{
   /** 選択中の調(null: 楽譜なし・読み込み中) */

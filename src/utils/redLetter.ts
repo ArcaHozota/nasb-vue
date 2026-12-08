@@ -1,7 +1,7 @@
-// src/lib/redLetter.ts
+// src/utils/redLetter.ts
 // RedLetterEditor の「{{...}}」記法 ⇔ 赤字 span の相互変換と、キャレット位置の保存・復元。
 // (旧 components/RedLetterEditor.tsx の中にあった関数を、画面から切り離してテストできるようにしたもの)
-import { EMPTY_STRING } from "@/lib/constants";
+import { EMPTY_STRING } from "@/utils/constants";
 
 export type Segment = { text: string; red: boolean };
 

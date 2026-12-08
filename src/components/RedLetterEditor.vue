@@ -3,7 +3,7 @@
 // contentEditable な <div> に対して DOM 操作で「{{...}}」記法 ⇔ 赤字 span を相互変換する。
 // 親は v-model で生の文字列(「{{...}}」記法)を受け取り、ref 経由で wrapSelection() を呼ぶ。
 import { onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
-import { EMPTY_STRING } from "@/lib/constants";
+import { EMPTY_STRING } from "@/utils/constants";
 import {
   domToSegments,
   findRedLetterAncestor,
@@ -12,7 +12,7 @@ import {
   renderSegments,
   segmentsToRaw,
   setCaretOffset,
-} from "@/lib/redLetter";
+} from "@/utils/redLetter";
 
 const props = withDefaults(
   defineProps<{

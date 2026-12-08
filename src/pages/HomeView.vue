@@ -18,15 +18,15 @@ import {
   type HymnPage,
   type HymnSummary,
 } from "@/api/hymns";
-import { extractTerms } from "@/lib/lyrics";
+import { extractTerms } from "@/utils/lyrics";
 import {
   searchIndexQueryOptions,
   searchLocal,
   shouldSearchOnServer,
-} from "@/lib/localSearch";
-import { downloadScoreOrToast } from "@/lib/download";
-import { consumeRedirectMessage } from "@/lib/session";
-import { EMPTY_STRING, extractMessage } from "@/lib/constants";
+} from "@/utils/localSearch";
+import { downloadScoreOrToast } from "@/utils/download";
+import { consumeRedirectMessage } from "@/utils/session";
+import { EMPTY_STRING, extractMessage } from "@/utils/constants";
 import { useFeedbackStore } from "@/stores/feedback";
 import { useIsMobile } from "@/composables/useIsMobile";
 import DesktopHome from "@/components/home/DesktopHome.vue";

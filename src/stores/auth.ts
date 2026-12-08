@@ -3,9 +3,9 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import axios from "axios";
 import api from "@/api/axios";
-import { EMPTY_STRING } from "@/lib/constants";
+import { EMPTY_STRING } from "@/utils/constants";
 import { useCsrfStore } from "@/stores/csrf";
-import { saveRedirectMessage } from "@/lib/session";
+import { saveRedirectMessage } from "@/utils/session";
 
 export type User = {
   id: string;

@@ -89,7 +89,7 @@
   }
 }
 
-/* 賛美歌名称の長さに応じた縮小(lib/text.ts の hymnNameSizeClass が返す) */
+/* 賛美歌名称の長さに応じた縮小(utils/text.ts の hymnNameSizeClass が返す) */
 .hymn-name-sm {
   font-size: 0.8em;
 }
