@@ -24,9 +24,18 @@ export type HymnSummary = {
   snippet?: string | null;
 };
 
+/** GET /hymns の1曲分。画面内検索の曲(更新日時を持たない)と区別するため、HymnSummary とは分けている */
+export type HymnListItem = HymnSummary & {
+  /**
+   * 更新日時(UTC・ミリ秒まで。詳細の updatedTime は日本時間なので形が同じでも値が違う)。
+   * 削除のときにそのまま送り返す(楽観ロック。一覧を開いたあとに他の人が更新していれば 409)
+   */
+  updatedTime: string;
+};
+
 /** GET /hymns の応答 */
 export type HymnPage = {
-  records: HymnSummary[];
+  records: HymnListItem[];
   totalRecords: number;
 };
 

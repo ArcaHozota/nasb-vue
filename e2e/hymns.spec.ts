@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { makeHymns, mockApi } from "./mock-api";
+import {
+  DEFAULT_UPDATED_TIME,
+  DELETE_CONFLICT,
+  makeHymns,
+  mockApi,
+} from "./mock-api";
 
 test.describe("賛美歌一覧", () => {
   test("件数とページ数を表示する", async ({ page }) => {
@@ -156,6 +161,49 @@ test.describe("賛美歌一覧", () => {
     await expect(page.getByText("データがありません")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "削除" })).toHaveCount(10);
     expect(api.hymns).toHaveLength(10);
+  });
+
+  test("一覧を開いたあとに他の人が更新した曲は削除せず、知らせて一覧を読み直す", async ({
+    page,
+  }) => {
+    const api = await mockApi(page, { loggedIn: true, hymns: makeHymns(3) });
+    await page.goto("/hymns");
+    await expect(page.getByText("1-3 件目 / 3件")).toBeVisible();
+
+    // 一覧を開いたあとに、ほかの人が1曲目を直した
+    const edited = "2026-01-02 03:04:05.678";
+    api.hymns[0] = {
+      ...api.hymns[0],
+      nameJp: "賛美歌1(直した)",
+      updatedTime: edited,
+    };
+
+    const deleteFirst = async () => {
+      await page.getByRole("button", { name: "削除" }).first().click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "OK" })
+        .click();
+    };
+
+    await deleteFirst();
+    await expect(page.locator(".app-toast")).toHaveText(DELETE_CONFLICT);
+    // 消さずに、一覧を読み直して直した後の内容を出す
+    await expect(
+      page.getByText("賛美歌1(直した)", { exact: true }),
+    ).toBeVisible();
+    expect(api.hymns).toHaveLength(3);
+
+    // 読み直した一覧からは消せる
+    await deleteFirst();
+    await expect(page.locator(".app-toast")).toHaveText("削除しました");
+    await expect(page.getByText("1-2 件目 / 2件")).toBeVisible();
+    // 削除のたびに、そのとき一覧に出ていた更新日時を送っている
+    expect(
+      api.calls
+        .filter((c) => c.method === "DELETE")
+        .map((c) => c.query.updatedTime),
+    ).toEqual([DEFAULT_UPDATED_TIME, edited]);
   });
 
   test("削除の確認で「戻る」を押すと削除しない", async ({ page }) => {

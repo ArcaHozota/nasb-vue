@@ -10,7 +10,16 @@ export type Hymn = {
   lineNumber: string;
   /** 歌詞(省略時は「曲名の歌詞」) */
   lyric?: string;
+  /** 一覧の更新日時(省略時は DEFAULT_UPDATED_TIME)。削除で送り返す値と比べる(楽観ロック) */
+  updatedTime?: string;
 };
+
+/** 一覧の曲の既定の更新日時 */
+export const DEFAULT_UPDATED_TIME = "2026-01-01 01:00:00.000";
+
+/** 一覧を開いたあとに他の人が更新した曲を削除したときの応答(バックエンドの Messages.DeleteConflict と同じ) */
+export const DELETE_CONFLICT =
+  "一覧を開いたあとに、ほかの人がこの賛美歌を更新しました。最新の内容を確かめてから、もう一度削除してください。";
 
 export const makeHymns = (n: number): Hymn[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -55,7 +64,13 @@ export async function mockApi(
   page: Page,
   opts: Options = {},
 ): Promise<MockApi> {
-  const state: MockApi = { calls: [], hymns: [...(opts.hymns ?? [])] };
+  const state: MockApi = {
+    calls: [],
+    hymns: (opts.hymns ?? []).map((h) => ({
+      updatedTime: DEFAULT_UPDATED_TIME,
+      ...h,
+    })),
+  };
   let loggedIn = opts.loggedIn ?? false;
   let playlistState = "done";
 
@@ -175,6 +190,14 @@ export async function mockApi(
 
     const hymn = path.match(/^\/hymns\/(\d+)$/);
     if (hymn && method === "DELETE") {
+      // バックエンドと同じく、一覧で見た更新日時が無ければ 400、今の値と違えば 409
+      const target = state.hymns.find((h) => h.id === hymn[1]);
+      const seen = url.searchParams.get("updatedTime");
+      if (!seen) return json(route, 400, "入力情報不正");
+      if (!target) return json(route, 400, "賛美歌情報が見つかりませんでした");
+      if (seen !== target.updatedTime) {
+        return json(route, 409, DELETE_CONFLICT);
+      }
       state.hymns = state.hymns.filter((h) => h.id !== hymn[1]);
       return route.fulfill({ status: 204 });
     }

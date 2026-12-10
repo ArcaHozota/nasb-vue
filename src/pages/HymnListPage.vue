@@ -7,12 +7,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/vue-query";
+import axios from "axios";
 import api from "@/api/axios";
 import {
   fetchHymnPage,
   hymnKeys,
   invalidateHymns,
-  type HymnSummary,
+  type HymnListItem,
 } from "@/api/hymns";
 import { usePlaylistCreation } from "@/composables/usePlaylistCreation";
 import { useFeedbackStore } from "@/stores/feedback";
@@ -166,7 +167,7 @@ const onScoreUploaded = (id: string) => {
   void invalidateScoreKeys(queryClient, id);
 };
 
-const onDelete = async (item: HymnSummary) => {
+const onDelete = async (item: HymnListItem) => {
   try {
     await api.get(`/hymns/${item.id}/delete-check`);
   } catch (e: unknown) {
@@ -179,12 +180,19 @@ const onDelete = async (item: HymnSummary) => {
   );
   if (!ok) return;
   try {
+    // 一覧で見た更新日時を送る(楽観ロック)。一覧を開いたあとに他の人が更新していれば 409 で消さない
+    await api.delete(`/hymns/${item.id}`, {
+      params: { updatedTime: item.updatedTime },
+    });
     // 削除の応答には X-Page-Num が付かない(付くのは追加だけ)ので、通知は固定の文言にする
-    await api.delete(`/hymns/${item.id}`);
     feedback.toast("削除しました");
     void invalidateHymns(queryClient);
   } catch (e: unknown) {
     feedback.toast(extractMessage(e, "削除に失敗しました"));
+    // 409: 表示中の一覧が古い。読み直して、更新された内容を見てから削除し直せるようにする
+    if (axios.isAxiosError(e) && e.response?.status === 409) {
+      void invalidateHymns(queryClient);
+    }
   }
 };
 
