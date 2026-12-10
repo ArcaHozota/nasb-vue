@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { makeHymns, mockApi } from "./mock-api";
+import { DEFAULT_UPDATED_TIME, makeHymns, mockApi } from "./mock-api";
 
 test("賛美歌一覧のプレイリスト作成は、検索条件だけを送る(全件を取り直さない)", async ({
   page,
@@ -98,6 +98,33 @@ test("編集モーダル: 読み込んだ内容を表示し、廃棄で元に戻
   await nameJp.fill("書き換えた名前");
   await dialog.getByRole("button", { name: "廃棄" }).click();
   await expect(nameJp).toHaveValue("賛美歌1");
+});
+
+test("編集モーダル: 最終更新は日本時間(displayTime)で表示し、保存には一覧と同じ UTC の updatedTime を送る", async ({
+  page,
+}) => {
+  const api = await mockApi(page, { loggedIn: true, hymns: makeHymns(2) });
+  await page.route("**/api/hymns/duplicate-check-*", (route) =>
+    route.fulfill({ status: 200, body: "" }),
+  );
+  await page.goto("/hymns");
+
+  await page.getByRole("button", { name: "編集" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "賛美歌情報更新" });
+  // 一覧の更新日時 2026-01-01 01:00:00.000(UTC)の日本時間
+  await expect(
+    dialog.getByText(
+      "最終更新者：テストユーザー＠2026-01-01 10:00:00.000日本標準時間",
+    ),
+  ).toBeVisible();
+
+  await dialog.getByLabel("リンク").fill("https://youtu.be/AAAAAAAAAAA");
+  await dialog.getByRole("button", { name: "更新", exact: true }).click();
+  await expect(page.locator(".app-toast")).toHaveText("更新済み");
+  const puts = api.calls.filter((c) => c.method === "PUT");
+  expect(
+    puts.map((c) => (c.body as { updatedTime: string }).updatedTime),
+  ).toEqual([DEFAULT_UPDATED_TIME]);
 });
 
 test("追加モーダル: 入力の案内を出し、空のまま追加すると各項目に「入力してください。」", async ({

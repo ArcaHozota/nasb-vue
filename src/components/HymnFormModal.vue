@@ -36,7 +36,10 @@ type FormState = {
   link: string;
   lyric: string;
   classic: boolean;
+  /** 楽観ロックの版(UTC)。更新のときに送り返す */
   updatedTime: string;
+  /** 表示用の日本時間(サブタイトルだけに使う) */
+  displayTime: string;
   updatedUser: string;
 };
 const EDITABLE = ["nameJp", "nameKr", "link", "lyric", "classic"] as const;
@@ -50,6 +53,7 @@ const emptyForm: FormState = {
   lyric: EMPTY_STRING,
   classic: false,
   updatedTime: EMPTY_STRING,
+  displayTime: EMPTY_STRING,
   updatedUser: EMPTY_STRING,
 };
 
@@ -282,7 +286,7 @@ const close = async () => {
       <!-- サブタイトル: 更新は最終更新者、追加は入力の案内(タイトル部分の高さも更新とそろう) -->
       <template #subtitle>
         <template v-if="isEdit">
-          最終更新者：{{ form.updatedUser }}＠{{ form.updatedTime }}日本標準時間
+          最終更新者：{{ form.updatedUser }}＠{{ form.displayTime }}日本標準時間
         </template>
         <template v-else>すべての項目を入力してください</template>
       </template>

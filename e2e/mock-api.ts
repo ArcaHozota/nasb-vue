@@ -17,6 +17,17 @@ export type Hymn = {
 /** 一覧の曲の既定の更新日時 */
 export const DEFAULT_UPDATED_TIME = "2026-01-01 01:00:00.000";
 
+/** 更新日時(UTC)を、詳細の displayTime(日本時間)にする。バックエンドと同じく +9 時間 */
+export const toDisplayTime = (utc: string) =>
+  new Date(Date.parse(`${utc.replace(" ", "T")}Z`) + 9 * 3_600_000)
+    .toISOString()
+    .replace("T", " ")
+    .replace("Z", "");
+
+/** 編集画面を開いたあとに他の人が更新した曲を保存したときの応答(バックエンドの Messages.OptimisticError と同じ) */
+export const OPTIMISTIC_ERROR =
+  "オプティミスティックロックの競合、データは他のトランザクションによって変更されました。";
+
 /** 一覧を開いたあとに他の人が更新した曲を削除したときの応答(バックエンドの Messages.DeleteConflict と同じ) */
 export const DELETE_CONFLICT =
   "一覧を開いたあとに、ほかの人がこの賛美歌を更新しました。最新の内容を確かめてから、もう一度削除してください。";
@@ -179,7 +190,9 @@ export async function mockApi(
             ...h,
             lyric: `${h.nameJp}の歌詞`,
             classic: false,
-            updatedTime: "2026-01-01 10:00:00",
+            // バックエンドと同じく、版は一覧と同じ UTC、表示用はその日本時間
+            updatedTime: h.updatedTime ?? DEFAULT_UPDATED_TIME,
+            displayTime: toDisplayTime(h.updatedTime ?? DEFAULT_UPDATED_TIME),
             updatedUser: "テストユーザー",
           })
         : json(route, 404, "賛美歌情報が見つかりませんでした");
@@ -200,6 +213,27 @@ export async function mockApi(
       }
       state.hymns = state.hymns.filter((h) => h.id !== hymn[1]);
       return route.fulfill({ status: 204 });
+    }
+    if (hymn && method === "PUT") {
+      // バックエンドと同じく、詳細で見た updatedTime(UTC)が無ければ 400、今の値と違えば 409
+      const target = state.hymns.find((h) => h.id === hymn[1]);
+      const sent = (body ?? {}) as Partial<Hymn>;
+      if (!sent.updatedTime) return json(route, 400, "入力情報不正");
+      if (!target) return json(route, 400, "賛美歌情報が見つかりませんでした");
+      if (sent.updatedTime !== target.updatedTime) {
+        return json(route, 409, OPTIMISTIC_ERROR);
+      }
+      Object.assign(target, {
+        nameJp: sent.nameJp ?? target.nameJp,
+        nameKr: sent.nameKr ?? target.nameKr,
+        link: sent.link ?? target.link,
+        lyric: sent.lyric ?? target.lyric,
+        updatedTime: new Date()
+          .toISOString()
+          .replace("T", " ")
+          .replace("Z", ""),
+      });
+      return json(route, 200, "更新済み");
     }
 
     // 想定していない API は、テストで気づけるよう 404 にする

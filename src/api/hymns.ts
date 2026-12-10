@@ -27,7 +27,7 @@ export type HymnSummary = {
 /** GET /hymns の1曲分。画面内検索の曲(更新日時を持たない)と区別するため、HymnSummary とは分けている */
 export type HymnListItem = HymnSummary & {
   /**
-   * 更新日時(UTC・ミリ秒まで。詳細の updatedTime は日本時間なので形が同じでも値が違う)。
+   * 更新日時(UTC・ミリ秒まで。詳細の updatedTime と同じ値)。
    * 削除のときにそのまま送り返す(楽観ロック。一覧を開いたあとに他の人が更新していれば 409)
    */
   updatedTime: string;
@@ -47,7 +47,10 @@ export type HymnDetail = {
   link: string;
   lyric: string;
   classic: boolean;
+  /** 更新日時(UTC・ミリ秒まで。一覧と同じ値)。更新のときにそのまま送り返す(楽観ロックの版)。画面には出さない */
   updatedTime: string;
+  /** 同じ時刻の日本時間。編集画面の「最終更新者：…＠…日本標準時間」の表示だけに使う(比較・更新は UTC) */
+  displayTime: string;
   updatedUser: string;
 };
 
