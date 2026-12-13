@@ -212,7 +212,9 @@ Vue 3、TypeScript、Vue Router、Pinia、Vuetify、TanStack Vue Query、Axios�
 
 ## 5. テスト・ビルド・運用
 
-Docker のビルドステージでは `oven/bun` から `package.json` と同じ版の Bun を取り込み、`bun install --frozen-lockfile` で依存関係を導入する。Jenkins の Docker ビルド環境から npm レジストリの名前を解決し、HTTPS で接続できる必要がある。
+CI/CD は GitHub Actions の `frontend` ワークフロー（`.github/workflows/frontend.yml`。2026年12月に Jenkins から移した）で行う。main への push と pull request で、lint・整形の確認・単体テスト・ビルド・E2E を実行する。「Run workflow」（main）では、そのあと arm64 のイメージを作り、ECR の `myapp-frontend` に `latest` とコミットID のタグで送る。AWS へは OIDC でロール `github-actions-ecr-push` を借り（リポジトリの変数 `AWS_ROLE_ARN`）、アクセスキーは置かない。ロールを借りられるのは nasb1995v4 と nasb-vue の main ブランチだけである。本番への反映は 6.4。
+
+Docker のビルドステージでは `oven/bun` から `package.json` と同じ版の Bun を取り込み、`bun install --frozen-lockfile` で依存関係を導入する。ビルドの段階（Bun・Node）はビルドするマシンの CPU（`$BUILDPLATFORM`）で動かし、arm64 にするのは最後の nginx の段階だけである（できる `dist/` は CPU を問わないため。x64 の CI で arm64 のイメージを作っても、エミュレーションで遅くならない）。Docker のビルド環境から npm レジストリの名前を解決し、HTTPS で接続できる必要がある。
 
 依存関係の取得時に名前解決エラーが出た場合は、同じ `node:22-alpine` の一時コンテナから `registry.npmjs.org` への HTTPS 接続を確認する。接続できなければ、一時コンテナの `--dns` で利用環境から到達できる DNS サーバーを試す。接続が回復したら、稼働中のコンテナへの影響を確認してから、その DNS サーバーを Colima の起動時に `--dns` で指定する。復旧後は `docker buildx build --platform linux/arm64 --output=type=cacheonly .` で、ECR に送らずにビルドを確認する。
 
@@ -266,11 +268,11 @@ AWS の東京リージョンに構築している。構成と役割は関係者�
 - 利用者とは HTTPS で通信するが、CloudFront とアプリサーバーの間は HTTP である。Cookie やログイン情報もこの区間を暗号化されずに通る。
 - DB サーバーは非公開サブネットに置き、公開 IP アドレスを持たない（2026年11月17日に公開サブネットから移設）。外へ出られるのは S3 のゲートウェイ型エンドポイント経由の S3 だけである。
 - DB への通信（1521）はセキュリティグループでアプリサーバーからだけ許可する。SSH 等の受信は許可しない。
-- 管理者は、手元の端末から AWS Systems Manager（SSM）を通して DB サーバーに接続する。DB サーバーにはインターネットへの経路がないため、接続するときだけ SSM 用のインターフェース型エンドポイントを作り、終わったら削除する（作成・削除はスクリプト化している）。エンドポイントの「プライベート DNS」が有効な間は VPC 内のすべてのサーバーが SSM へエンドポイント経由で接続するため、エンドポイントのセキュリティグループでは DB サーバーとアプリサーバーの両方から 443 を許可する。
+- 管理者は、手元の端末から AWS Systems Manager（SSM）を通して DB サーバーに接続する。DB サーバーにはインターネットへの経路がないため、接続するときだけ SSM 用のインターフェース型エンドポイントを作り、終わったら削除する（作成・削除はスクリプト化している）。エンドポイントの「プライベート DNS」が有効な間は VPC 内のすべてのサーバーが SSM へエンドポイント経由で接続するため、エンドポイントのセキュリティグループでは DB サーバーとアプリサーバーの両方から 443 を許可する。DB サーバーの SSM エージェントは、エンドポイントを消すと切れた接続を持ち続けてつなぎ直さないため、DB サーバーに見張り（systemd のタイマー、3分ごと）を置いている。エンドポイントがあるのにエージェントがつながっていなければ、エージェントだけを再起動する（DB は止めない）。詳細は nasb1995v4 の `docs/DbPrivateSubnetRunbook.md` の6章。
 
 ### 6.4 デプロイ
 
-Jenkins から AWS Systems Manager の Run Command（`AWS-RunShellScript`）でアプリサーバーに次を実行させ、完了を待って結果を取得する。
+my-app-docker の GitHub Actions の `deploy` ワークフロー（`.github/workflows/deploy.yml`。「Run workflow」でだけ動く。2026年12月に Jenkins から移した）から、AWS Systems Manager の Run Command（`AWS-RunShellScript`）でアプリサーバーに次を実行させ、完了を待って結果を取得する。先にバックエンドとフロントエンドのイメージを ECR に送っておき、デプロイは両方の後に1回だけ動かす（止まるのが1回で済む）。
 
 1. ECR にログインする。
 2. コンテナ・イメージ・ボリュームを削除して停止する（`nasb-compose down --rmi all --volumes --remove-orphans`）。
@@ -278,7 +280,9 @@ Jenkins から AWS Systems Manager の Run Command（`AWS-RunShellScript`）で�
 
 `nasb-compose` は compose の定義を置いたディレクトリへ移り、パラメータストアの秘密を環境変数に入れてから `docker compose` を実行する（6.2）。EC2 の再起動では、Docker がコンテナを作ったときの環境変数のまま起動し直すため、パラメータストアは読まない。
 
-イメージのタグは `latest` だけを使い、compose も `latest` を取得する。そのため、どの版が動いているかをタグから判別できず、前の版へ戻すには前のイメージを別途残しておく必要がある。
+AWS へは OIDC でロール `github-actions-publish` を借りる（production 環境の変数 `AWS_DEPLOY_ROLE_ARN`。アクセスキーは置かない）。ロールを借りられるのは my-app-docker の production 環境で動くジョブだけで、コマンドを送れるのはアプリサーバー（変数 `APP_INSTANCE_ID`）だけである。
+
+イメージには `latest` とコミットID の2つのタグを付け、compose は `latest` を取得する。どの版が動いているかは、ECR で `latest` と同じイメージに付いたコミットID のタグで分かる。前の版へ戻すには、戻したいコミットID のイメージに `latest` を付け直してから、デプロイを動かす。手元の Mac の `build-backend.sh` で送ったイメージには、コミットID のタグが付かない。
 
 デプロイは全コンテナを止めてから起動し直すため、次の影響がある。
 

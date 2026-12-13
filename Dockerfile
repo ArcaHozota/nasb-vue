@@ -1,9 +1,11 @@
 # --- Bun(パッケージ管理・スクリプトの起動)。package.json の packageManager と同じ版 ---
-FROM oven/bun:1.4.5-alpine AS bun
+# ビルドの段階は、ビルドするマシンの CPU(BUILDPLATFORM)で動かす。できる dist/ は CPU を問わないので、
+# arm64 にするのは最後の nginx の段階だけでよい(x64 の CI で arm64 を作るときも、エミュレーションで遅くならない)
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.5-alpine AS bun
 
 # --- build stage ---
 # ビルド(vue-tsc・Vite)は Node で動かし、Bun はインストールとスクリプトの起動だけに使う
-FROM node:22-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY package.json bun.lock ./
