@@ -232,7 +232,7 @@ Docker のビルドステージでは `oven/bun` から `package.json` と同じ
 
 整形の決まりは `.prettierrc.json`（1行80文字、ダブルクォート、セミコロンあり）に置き、`bun.lock` などは `.prettierignore` で外す。整形はファイルを保存するたびには行わず、`bun run format` でまとめて行う。
 
-テストには、認証ガード、画面幅ガード、CSRF再送、セッション失効、検索、調の並び、未保存確認、プレイリスト、ログイン、ホーム（PC・モバイル、PCのページ送りの動き、モバイルの7曲分の一覧の枠）、サイドバー、賛美歌操作等のケースがある。E2E の初回実行前や Playwright の更新後は、`bunx playwright install chromium` でブラウザを導入する。CI では `bun run build` の後に `bun run e2e` を実行する。確認ダイアログの大きさの E2E は、全文言のダイアログを出すために、自動操作のブラウザ（`navigator.webdriver` が true）でだけ置かれるテスト用の入口 `window.__nasbFeedbackTest`（確認ダイアログを出すだけ）を使う。E2E は API をモックするため、実バックエンドや Google・YouTube との接続を保証しない。実環境の結合試験、性能・セキュリティ試験、受入基準や実施結果は別途確認する。
+テストには、認証ガード、画面幅ガード、CSRF再送、セッション失効、検索、調の並び、未保存確認、プレイリスト、ログイン、ホーム（PC・モバイル、PCのページ送りの動き、モバイルの7曲分の一覧の枠）、サイドバー、賛美歌操作等のケースがある。E2E の初回実行前や Playwright の更新後は、`bunx playwright install chromium` でブラウザを導入する。CI では `bun run build` の後に `bun run e2e` を実行する。E2E は CI（Linux の Chromium）と手元（macOS）の両方で通るようにする。指の操作は CDP の `Input.dispatchTouchEvent` で送る（CDP のタッチのスクロール操作 `Input.synthesizeScrollGesture` は、Linux では枠をスクロールしない）。フリックのあとは慣性が止まるのを待ってから次の操作をする。書体の読み込みは `document.fonts.check` で、画面に出ている文言そのものについて確かめる（Noto Serif JP などは文字の範囲ごとに分かれ、画面に出た文字の分だけ読み込むため）。手元の端末に同じ書体が入っていると `check` は常に true になるため、読み込みの確認になるのは CI だけである。確認ダイアログの大きさの E2E は、全文言のダイアログを出すために、自動操作のブラウザ（`navigator.webdriver` が true）でだけ置かれるテスト用の入口 `window.__nasbFeedbackTest`（確認ダイアログを出すだけ）を使う。E2E は API をモックするため、実バックエンドや Google・YouTube との接続を保証しない。実環境の結合試験、性能・セキュリティ試験、受入基準や実施結果は別途確認する。
 
 ## 6. インフラ構成
 

@@ -36,11 +36,15 @@ test("トースト: 背景はテーマの info、文字は白の Noto Serif JP �
     return Math.abs(text.left - box.left - (box.right - text.right));
   });
   expect(gap).toBeLessThan(2);
-  // 明朝体の太字を読み込んで表示している
+  // 明朝体の太字を読み込んで表示している。確かめる文字はトーストの文言そのもの
+  // (Noto Serif JP は文字の範囲ごとに分かれていて、画面に出た文字の分だけ読み込む。文言に無い文字の分は読み込まない)。
+  // 手元の端末に Noto Serif JP が入っていると check は常に true になるので、読み込みの確認になるのは CI(Linux)だけ
+  const toastText = (await content.textContent())!.trim();
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        document.fonts.check('700 16px "Noto Serif JP"', "未実装"),
+      page.evaluate(
+        (text) => document.fonts.check('700 16px "Noto Serif JP"', text),
+        toastText,
       ),
     )
     .toBe(true);

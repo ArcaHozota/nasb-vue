@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { makeHymns, mockApi } from "./mock-api";
 
 test.use({
@@ -36,19 +36,34 @@ async function swipe(
   });
 }
 
-/** 指で上へフリックする(CDP のタッチのスクロール操作。distance だけ中身を上へ送る) */
+/**
+ * 指で上へフリックする(CDP のタッチ入力で distance だけ上へなぞって離す。離したあとも慣性で少し進む)。
+ * CDP のタッチのスクロール操作(Input.synthesizeScrollGesture の touch)は、Linux の Chromium(CI)では
+ * 枠をスクロールしないため使わない(macOS では動く)。
+ */
 async function flickUp(
   page: Page,
   at: { x: number; y: number },
   distance: number,
 ) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.synthesizeScrollGesture", {
-    ...at,
-    yDistance: -distance,
-    gestureSourceType: "touch",
-    speed: 1200,
-  });
+  await swipe(page, at, { x: at.x, y: at.y - distance });
+}
+
+/** 枠のスクロールが止まるまで待つ(フリックのあとの慣性。300ms の間 scrollTop が変わらなければ止まったとみなす) */
+async function scrollSettled(frame: Locator) {
+  await frame.evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        let last = el.scrollTop;
+        const timer = setInterval(() => {
+          if (el.scrollTop === last) {
+            clearInterval(timer);
+            resolve();
+          }
+          last = el.scrollTop;
+        }, 300);
+      }),
+  );
 }
 
 test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、下までフリックで読み足し、曲を押すと詳細シート、左右スワイプで前後の曲", async ({
@@ -100,6 +115,8 @@ test("モバイルホーム: 一覧は7曲分の枠で枠の中だけ動き、�
   await expect
     .poll(() => frame.evaluate((el) => el.scrollTop))
     .toBeGreaterThan(200);
+  // 慣性が止まってから次へ進む(動いている間にロゴを押すと、先頭に戻したあとも慣性で進んでしまう)
+  await scrollSettled(frame);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await fixedTops()).toEqual(tops);
   expect((await shownRows())[0]).not.toBe("賛美歌1");
